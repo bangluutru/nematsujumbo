@@ -11,6 +11,7 @@ import {
   checkTicketAgainstDraw,
   expandRenbanPack,
   isValidTicketInput,
+  sanitizeVault,
   type UserTicket,
 } from '../../engine/ticketChecker';
 import type { NumerologyProfile } from '../../engine/numerology';
@@ -41,7 +42,7 @@ export function HistoryVaultSection({ lang, profile }: HistoryVaultSectionProps)
   const [vault, setVault] = useState<UserTicket[]>(() => {
     try {
       const raw = localStorage.getItem(VAULT_STORAGE_KEY);
-      if (raw) return JSON.parse(raw) as UserTicket[];
+      if (raw) return sanitizeVault(JSON.parse(raw));
     } catch {
       // Ignore storage errors
     }

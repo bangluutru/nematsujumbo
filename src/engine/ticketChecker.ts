@@ -29,6 +29,36 @@ export function isValidTicketInput(group: number, numberStr: string, type: Lotte
 }
 
 /**
+ * Parses untrusted persisted vault data (localStorage) into a clean ticket list.
+ * Anything that is not an array, and any malformed entry, is dropped instead of throwing.
+ */
+export function sanitizeVault(raw: unknown): UserTicket[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: UserTicket[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) continue;
+    const t = item as Record<string, unknown>;
+    const type = t.lotteryType;
+    if (type !== 'jumbo' && type !== 'mini') continue;
+    if (typeof t.group !== 'number' || typeof t.number !== 'string') continue;
+    if (!isValidTicketInput(t.group, t.number, type)) continue;
+    const id = typeof t.id === 'string' && t.id ? t.id : `${type}-${t.group}-${t.number}-${out.length}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      lotteryType: type,
+      group: t.group,
+      number: t.number,
+      note: typeof t.note === 'string' ? t.note.slice(0, 80) : undefined,
+      addedAt: typeof t.addedAt === 'string' ? t.addedAt : new Date(0).toISOString(),
+    });
+  }
+  return out;
+}
+
+/**
  * Expands a standard 10-ticket Renban (連番) pack starting at `startNumber` (ending in 0).
  */
 export function expandRenbanPack(

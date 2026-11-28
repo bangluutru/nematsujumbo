@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+// maplibre-gl 6 loads its worker as a separate file; let Vite emit it and point MapLibre at it.
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { DICT, type Lang } from '../../i18n';
 import {
   BOOTHS_47,
@@ -34,6 +36,8 @@ interface KarmicMapSectionProps {
 }
 
 type SortMode = 'karmic' | 'nearest' | 'sacred';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 const OPENFREEMAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 

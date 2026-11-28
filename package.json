@@ -1,6 +1,7 @@
 {
   "name": "jumbo-enishi-2026",
   "private": true,
+  "packageManager": "pnpm@11.24.0",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
@@ -16,7 +17,7 @@
     "@fontsource/noto-sans-jp": "^5.2.5",
     "@fontsource/noto-serif": "^5.3.0",
     "@fontsource/shippori-mincho": "^5.2.5",
-    "maplibre-gl": "^5.3.0",
+    "maplibre-gl": "^6.19.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
@@ -29,6 +30,6 @@
     "tailwindcss": "^4.1.4",
     "typescript": "~5.8.3",
     "vite": "^6.3.2",
-    "vitest": "^3.1.2"
+    "vitest": "^5.1.2"
   }
 }
