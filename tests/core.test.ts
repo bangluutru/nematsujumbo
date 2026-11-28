@@ -18,6 +18,7 @@ import {
   expandRenbanPack,
   isValidTicketInput,
   sanitizeVault,
+  mergeTickets,
 } from '../src/engine/ticketChecker';
 import {
   calculateBearingDeg,
@@ -279,5 +280,31 @@ describe('Ticket checker exposes overlapping tiers', () => {
     expect(res.allMatchedRanks.length).toBeGreaterThanOrEqual(res.matchedRanks.length);
     expect(res.totalIfCumulativeYen).toBeGreaterThanOrEqual(res.totalWonYen);
     expect(res.totalWonYen).toBe(res.allMatchedRanks[0]?.amountYen ?? 0);
+  });
+});
+
+describe('Vault de-duplication', () => {
+  it('skips physical tickets that are already saved', () => {
+    const mk = (id: string, number: string) => ({
+      id, lotteryType: 'jumbo' as const, group: 22, number, addedAt: '2026-11-28T00:00:00.000Z',
+    });
+    const existing = [mk('1', '146503')];
+    const { merged, added } = mergeTickets(existing, [mk('2', '146503'), mk('3', '146504'), mk('4', '146504')]);
+    expect(added).toBe(1);
+    expect(merged.map((t) => t.number)).toEqual(['146504', '146503']);
+  });
+});
+
+describe('ICS export RFC 5545 conformance', () => {
+  it('defines VTIMEZONE and folds long lines to <= 75 octets', () => {
+    for (const lang of ['vi', 'ja', 'en'] as const) {
+      const ics = buildNenmatsuIcs(lang, '2026-12-09');
+      expect(ics).toContain('BEGIN:VTIMEZONE');
+      expect(ics).toContain('TZID:Asia/Tokyo');
+      const enc = new TextEncoder();
+      for (const line of ics.split('\r\n')) {
+        expect(enc.encode(line).length).toBeLessThanOrEqual(75);
+      }
+    }
   });
 });

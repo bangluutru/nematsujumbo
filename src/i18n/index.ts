@@ -34,6 +34,7 @@ export interface TranslationDict {
     bullet1: string;
     bullet2: string;
     bullet3: string;
+    bullet4: string;
     acceptBtn: string;
     footerBar: string;
     readMoreBtn: string;
@@ -234,7 +235,8 @@ export const DICT: Record<Lang, TranslationDict> = {
       modalBody: 'Jumbo Enishi 2026 là ứng dụng giải trí và đồng hành văn hóa cuối năm tại Nhật Bản. Trước khi trải nghiệm, bạn vui lòng xác nhận:',
       bullet1: 'Minh bạch toán học: Mọi tờ vé Nenmatsu Jumbo 2026 đều có xác suất trúng Giải Nhất ngang nhau (1/20.000.000). Thần số học & chấm điểm Hợp duyên chỉ phục vụ mục đích giải trí.',
       bullet2: 'Không bán vé / Không mua hộ: Ứng dụng KHÔNG kinh doanh vé số, KHÔNG làm đại lý mua hộ (tuân thủ Luật 当せん金付証票法 Nhật Bản) và miễn trừ toàn bộ trách nhiệm tài chính.',
-      bullet3: 'Riêng tư tuyệt đối: Ngày sinh và danh sách vé bạn lưu chỉ nằm trên trình duyệt cá nhân (localStorage), không gửi lên máy chủ.',
+      bullet3: 'Riêng tư: Ngày sinh, họ tên và danh sách vé của bạn chỉ lưu trên trình duyệt (localStorage), không gửi lên máy chủ của chúng tôi. Lưu ý: bản đồ tải dữ liệu từ OpenFreeMap (máy chủ đó thấy địa chỉ IP và vùng bạn xem); nút chỉ đường mở Google/Apple Maps kèm tọa độ quầy vé và vị trí bạn nếu bạn đã bấm định vị.',
+      bullet4: 'Chơi có trách nhiệm: Theo trang chính thức Takarakuji, người mua phải từ 20 tuổi trở lên. Xổ số không phải cách kiếm tiền; chỉ dùng số tiền bạn sẵn sàng mất. Nếu việc chơi gây khó khăn, hãy liên hệ trung tâm sức khỏe tâm thần địa phương (精神保健福祉センター) hoặc cơ sở tư vấn nghiện cờ bạc.',
       acceptBtn: 'Tôi đã hiểu — Bắt đầu khám phá',
       footerBar: 'Ứng dụng chỉ phục vụ giải trí & tìm hiểu văn hóa Nhật Bản · Không bán vé · Không đảm bảo trúng thưởng · Miễn trừ mọi trách nhiệm tài chính.',
       readMoreBtn: 'Chi tiết miễn trừ',
@@ -455,7 +457,8 @@ export const DICT: Record<Lang, TranslationDict> = {
       modalBody: '「ジャンボ縁 2026」は年末の運試しを楽しく演出する文化・娯楽アプリです。ご利用前に以下をご確認ください。',
       bullet1: '数学的透明性：2026年年末ジャンボの全4億6,000万枚において、1等の当選確率はすべて等しく2,000万分の1です。数秘やご縁スコアは娯楽目的です。',
       bullet2: '非販売・非代行：当アプリは宝くじの販売や購入代行を一切行いません（当せん金付証票法遵守）。購入・結果に伴う責任は負いかねます。',
-      bullet3: '完全ローカル保存：生年月日や登録した宝くじ番号はお使いのブラウザ（localStorage）のみに保存され、外部サーバーへ送信されません。',
+      bullet3: 'プライバシー：生年月日・氏名・登録した宝くじ番号はお使いのブラウザ（localStorage）にのみ保存され、当方のサーバーへは送信されません。ただし地図表示ではOpenFreeMapへ接続し（IPアドレスと表示範囲が先方に届きます）、経路案内ボタンはGoogle/Appleマップに売り場の座標（位置情報を許可した場合は現在地）を渡します。',
+      bullet4: '無理のない購入を：宝くじ公式サイトの案内では、購入は20歳以上の方が対象です。宝くじは収入を得る手段ではありません。余裕資金の範囲でお楽しみください。ギャンブル等でお悩みの方は、お住まいの地域の精神保健福祉センター等にご相談ください。',
       acceptBtn: '同意してはじめる',
       footerBar: '本アプリは娯楽・文化情報提供を目的としています · 宝くじの販売・購入代行は行いません · 当選を保証するものではありません。',
       readMoreBtn: '免責事項の詳細',
@@ -676,7 +679,8 @@ export const DICT: Record<Lang, TranslationDict> = {
       modalBody: 'Jumbo Enishi 2026 is a lighthearted cultural & educational companion for Japan’s year-end lottery season. Please confirm:',
       bullet1: 'Mathematical honesty: Every valid 2026 Nenmatsu Jumbo ticket has the exact same 1-in-20,000,000 chance of winning 1st Prize. Numerology and Karmic Scores are purely for fun.',
       bullet2: 'No ticket sales or proxy buying: This webapp does NOT sell tickets or act as a purchasing agent (in compliance with Japanese lottery law) and disclaims all financial liability.',
-      bullet3: '100% private: Your birth date and saved tickets remain strictly in your local browser (localStorage) and are never sent to any server.',
+      bullet3: 'Privacy: Your birth date, name and saved tickets stay in your browser (localStorage) and are not sent to our servers. Note: the map loads data from OpenFreeMap (that server sees your IP address and the area you view), and the directions buttons open Google/Apple Maps with the booth coordinates, plus your location if you used the locate button.',
+      bullet4: 'Play responsibly: According to the official Takarakuji site, buyers must be 20 or older. A lottery is not a way to earn money; only spend what you can afford to lose. If gambling is a problem for you, contact a local mental-health or gambling-addiction support service.',
       acceptBtn: 'I Understand — Explore App',
       footerBar: 'For entertainment & cultural exploration only · Not affiliated with Takarakuji · No ticket sales · Equal mathematical odds apply to every ticket.',
       readMoreBtn: 'Full disclaimer',

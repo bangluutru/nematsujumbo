@@ -31,6 +31,9 @@ export function DisclaimerLayer({ lang }: DisclaimerLayerProps) {
     setModalOpen(false);
   };
 
+  // Closing via ESC / backdrop is NOT consent: it only hides the dialog until next visit.
+  const handleDismiss = () => setModalOpen(false);
+
   return (
     <>
       {/* Pinned Disclaimer Footer */}
@@ -68,7 +71,7 @@ export function DisclaimerLayer({ lang }: DisclaimerLayerProps) {
       {/* First-visit / On-demand Native Modal Dialog */}
       <NativeDialog
         open={modalOpen}
-        onClose={handleAccept}
+        onClose={handleDismiss}
         titleId="disclaimer-dialog-title"
         title={t.disclaimer.modalTitle}
         lightDismiss={false}
@@ -79,7 +82,7 @@ export function DisclaimerLayer({ lang }: DisclaimerLayerProps) {
             {t.disclaimer.modalBody}
           </p>
           <ul className="space-y-3">
-            {[t.disclaimer.bullet1, t.disclaimer.bullet2, t.disclaimer.bullet3].map((item, idx) => (
+            {[t.disclaimer.bullet1, t.disclaimer.bullet2, t.disclaimer.bullet3, t.disclaimer.bullet4].map((item, idx) => (
               <li
                 key={idx}
                 className="flex items-start gap-2.5 rounded-xl border border-[var(--seal-border)] bg-[var(--washi-bg)] p-3 text-xs leading-relaxed text-[var(--ink)] sm:text-sm"

@@ -11,6 +11,8 @@ import {
   checkTicketAgainstDraw,
   expandRenbanPack,
   isValidTicketInput,
+  mergeTickets,
+  newTicketId,
   sanitizeVault,
   type UserTicket,
 } from '../../engine/ticketChecker';
@@ -96,6 +98,21 @@ export function HistoryVaultSection({ lang, profile }: HistoryVaultSectionProps)
     [vaultCheckResults]
   );
 
+  const addTickets = (incoming: UserTicket[]) => {
+    const { merged, added } = mergeTickets(vault, incoming);
+    if (added === 0) {
+      setFormError(
+        lang === 'ja'
+          ? 'この宝くじはすでに保存されています。'
+          : lang === 'en'
+            ? 'This ticket is already saved.'
+            : 'Vé này đã có trong ví.'
+      );
+      return;
+    }
+    setVault(merged);
+  };
+
   const handleAddTicket = (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -114,30 +131,30 @@ export function HistoryVaultSection({ lang, profile }: HistoryVaultSectionProps)
 
     if (entryMode === 'renban') {
       const pack = expandRenbanPack(groupNum, numClean, entryType, '連番10枚');
-      setVault((prev) => [...pack, ...prev]);
+      addTickets(pack);
     } else {
       const single: UserTicket = {
-        id: `${entryType}-${groupNum}-${numClean}-${Date.now()}`,
+        id: newTicketId(),
         lotteryType: entryType,
         group: groupNum,
         number: numClean,
         addedAt: new Date().toISOString(),
       };
-      setVault((prev) => [single, ...prev]);
+      addTickets([single]);
     }
   };
 
   const handleLoadDemo2025 = () => {
     const now = new Date().toISOString();
     const demo: UserTicket[] = [
-      { id: `demo-1-${Date.now()}`, lotteryType: 'jumbo', group: 22, number: '146503', note: 'Demo 2025 前後賞', addedAt: now },
-      { id: `demo-2-${Date.now()}`, lotteryType: 'jumbo', group: 88, number: '146504', note: 'Demo 2025 組違い賞', addedAt: now },
-      { id: `demo-3-${Date.now()}`, lotteryType: 'jumbo', group: 15, number: '182345', note: 'Demo 2025 5等', addedAt: now },
-      { id: `demo-4-${Date.now()}`, lotteryType: 'jumbo', group: 64, number: '190002', note: 'Demo 2025 6等', addedAt: now },
-      { id: `demo-5-${Date.now()}`, lotteryType: 'jumbo', group: 101, number: '177210', note: 'Demo 2025 7等', addedAt: now },
+      { id: newTicketId(), lotteryType: 'jumbo', group: 22, number: '146503', note: 'Demo 2025 前後賞', addedAt: now },
+      { id: newTicketId(), lotteryType: 'jumbo', group: 88, number: '146504', note: 'Demo 2025 組違い賞', addedAt: now },
+      { id: newTicketId(), lotteryType: 'jumbo', group: 15, number: '182345', note: 'Demo 2025 5等', addedAt: now },
+      { id: newTicketId(), lotteryType: 'jumbo', group: 64, number: '190002', note: 'Demo 2025 6等', addedAt: now },
+      { id: newTicketId(), lotteryType: 'jumbo', group: 101, number: '177210', note: 'Demo 2025 7等', addedAt: now },
     ];
     setCheckYear(2025);
-    setVault((prev) => [...demo, ...prev]);
+    addTickets(demo);
   };
 
   const rankNames: Record<string, Record<Lang, string>> = {
