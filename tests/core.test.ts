@@ -268,3 +268,16 @@ describe('Vault sanitizer (untrusted localStorage)', () => {
     expect(result.map((t) => t.id)).toEqual(['a', 'e']);
   });
 });
+
+describe('Ticket checker exposes overlapping tiers', () => {
+  it('reports every matched tier but keeps the conservative total', () => {
+    const draw = HISTORICAL_DRAWS.find((d) => d.type === 'jumbo' && d.status === 'official')!;
+    const res = checkTicketAgainstDraw(
+      { id: 't', lotteryType: 'jumbo', group: 22, number: draw.first.number, addedAt: '2026-11-28T00:00:00.000Z' },
+      draw
+    );
+    expect(res.allMatchedRanks.length).toBeGreaterThanOrEqual(res.matchedRanks.length);
+    expect(res.totalIfCumulativeYen).toBeGreaterThanOrEqual(res.totalWonYen);
+    expect(res.totalWonYen).toBe(res.allMatchedRanks[0]?.amountYen ?? 0);
+  });
+});

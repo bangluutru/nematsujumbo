@@ -393,7 +393,7 @@ export const DICT: Record<Lang, TranslationDict> = {
         },
         {
           title: '2. Đổi thưởng ở đâu & cần giấy tờ gì cho người nước ngoài?',
-          body: 'Giải dưới 50.000¥: đổi trực tiếp tại bất kỳ quầy Takarakuji nào từ 08/01/2027. Giải trên 50.000¥ (hoặc trên 100.000¥ tùy quầy): đến chi nhánh Ngân hàng Mizuho (みずほ銀行) mang theo tờ vé gốc, Thẻ lưu trú (在留カード) hoặc Hộ chiếu, và con dấu (印鑑) nếu có. Thời hạn lãnh thưởng đúng 1 năm (hết 07/01/2028 vé mất hiệu lực!).',
+          body: 'Từ 08/01/2027: giải từ 50.000¥ trở xuống đổi được tại quầy Takarakuji hoặc chi nhánh Ngân hàng Mizuho (một số quầy chỉ nhận đến 10.000¥). Giải trên 50.000¥ đổi tại Mizuho (みずほ銀行); quầy có biển 10万円 nhận được đến 100.000¥. Giải trên 1.000.000¥ cần con dấu (印鑑) và mất khoảng 1 tuần; trên 2.000.000¥ cần thêm giấy tờ tùy thân (Thẻ lưu trú 在留カード, bằng lái…). Hạn đổi là 1 năm kể từ ngày bắt đầu chi trả (đến 07/01/2028). Luôn kiểm tra lại trên trang chính thức takarakuji-official.jp.',
         },
         {
           title: '3. Mua Online chính thức có được không?',
@@ -614,7 +614,7 @@ export const DICT: Record<Lang, TranslationDict> = {
         },
         {
           title: '2. 換金場所・本人確認書類・1年の期限',
-          body: '5万円以下は全国の宝くじ売り場、5万円超（一部10万円超）はみずほ銀行本支店で2027年1月8日から換金可能です。高額時は本人確認書類（在留カード・運転免許証・パスポート等）が必要。支払期限は1年間（2028年1月7日まで）です。',
+          body: '2027年1月8日から換金可能です。5万円以下は宝くじ売り場またはみずほ銀行本支店（一部の売り場は1万円以下のみ）、5万円超はみずほ銀行本支店、10万円マークのある売り場は10万円以下まで受け取れます。100万円超はご印鑑が必要（約1週間）、200万円超は本人確認書類（運転免許証・在留カード等）も必要です。支払期限は支払開始日から1年（2028年1月7日まで）。最新情報は宝くじ公式サイトでご確認ください。',
         },
         {
           title: '3. 宝くじ公式サイトでのネット購入',
@@ -835,7 +835,7 @@ export const DICT: Record<Lang, TranslationDict> = {
         },
         {
           title: '2. Where to Claim & Required ID Documents',
-          body: 'Prizes under ¥50,000 can be claimed at any Takarakuji booth starting Jan 8, 2027. Larger wins are claimed at Mizuho Bank branches—bring your original ticket plus your Residence Card (在留カード) or Passport. Claims expire exactly 1 year later (Jan 7, 2028).',
+          body: 'From Jan 8, 2027: prizes of ¥50,000 or less can be claimed at a Takarakuji booth or a Mizuho Bank branch (some booths only handle up to ¥10,000). Larger prizes go to Mizuho; booths with a 10万円 mark pay up to ¥100,000. Over ¥1M you need your personal seal (印鑑) and about a week; over ¥2M you also need photo ID (driving licence, Residence Card, etc.). Claims expire 1 year after the payout start date (Jan 7, 2028). Always confirm on takarakuji-official.jp.',
         },
         {
           title: '3. Official Online Purchase Option',

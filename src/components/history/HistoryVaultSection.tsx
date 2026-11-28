@@ -554,6 +554,16 @@ export function HistoryVaultSection({ lang, profile }: HistoryVaultSectionProps)
               </div>
             </div>
 
+            {vaultCheckResults.some((r) => r.match.allMatchedRanks.length > 1) && (
+              <p className="mb-3 rounded-lg border border-[var(--warning-border)] bg-[var(--warning-bg)] px-3 py-2 text-xs text-[var(--warning-text)]">
+                {lang === 'ja'
+                  ? '複数の等級に該当する券があります。表示額は最高等級のみの目安です。重複当せん時の支払いは宝くじ公式サイトまたは窓口でご確認ください。'
+                  : lang === 'en'
+                    ? 'Some tickets match more than one tier. The amount shown is the highest single tier only (a minimum). Confirm how overlapping wins are paid on the official site or at the counter.'
+                    : 'Một số vé trúng nhiều hạng. Số tiền hiển thị chỉ tính hạng cao nhất (mức tối thiểu). Hãy xác nhận cách chi trả khi trúng chồng hạng trên trang chính thức hoặc tại quầy.'}
+              </p>
+            )}
+
             {vaultCheckResults.length === 0 ? (
               <div className="flex flex-1 items-center justify-center py-12 text-center text-sm text-[var(--ink-muted)]">
                 {t.history.vaultEmpty}

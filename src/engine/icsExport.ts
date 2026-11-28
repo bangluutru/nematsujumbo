@@ -30,7 +30,7 @@ export function buildNenmatsuIcs(lang: 'vi' | 'ja' | 'en', extraLuckyDate?: stri
       drawTitle: 'Quay số Nenmatsu Jumbo 2026 (第1134回) & Mini (第1135回)',
       drawDesc: 'Mở Ví Vé tại https://jumbo.chottoday.com để dò giải tự động ngay sau buổi quay thưởng trưa 31/12/2026!',
       payoutTitle: 'Bắt đầu đổi thưởng Nenmatsu Jumbo 2026',
-      payoutDesc: 'Dưới 50.000¥ đổi tại quầy vé; trên 50.000¥ đổi tại Ngân hàng Mizuho (mang theo Zairyu Card/hộ chiếu). Hạn chót: 07/01/2028.',
+      payoutDesc: 'Từ 50.000¥ trở xuống đổi tại quầy vé hoặc Mizuho; trên 50.000¥ đổi tại Ngân hàng Mizuho (trên 1 triệu¥ cần con dấu, trên 2 triệu¥ cần giấy tờ tùy thân). Hạn chót: 07/01/2028.',
       customTitle: 'Ngày lành mua Nenmatsu Jumbo 2026 (theo Thần số học)',
     },
     ja: {
@@ -39,7 +39,7 @@ export function buildNenmatsuIcs(lang: 'vi' | 'ja' | 'en', extraLuckyDate?: stri
       drawTitle: '年末ジャンボ宝くじ2026（第1134回）抽せん日',
       drawDesc: '12月31日の抽せん発表後、https://jumbo.chottoday.com のマイ宝くじ箱で簡単照合できます。',
       payoutTitle: '年末ジャンボ2026 当せん金支払開始日',
-      payoutDesc: '5万円以下は売り場、5万円超はみずほ銀行窓口へ（本人確認書類持参）。支払期限：2028年1月7日。',
+      payoutDesc: '5万円以下は売り場またはみずほ銀行、5万円超はみずほ銀行窓口へ（100万円超は印鑑、200万円超は本人確認書類が必要）。支払期限：2028年1月7日。',
       customTitle: '年末ジャンボ2026 おすすめ購入吉日',
     },
     en: {
@@ -48,7 +48,7 @@ export function buildNenmatsuIcs(lang: 'vi' | 'ja' | 'en', extraLuckyDate?: stri
       drawTitle: 'Nenmatsu Jumbo 2026 (1134th) Live Draw Day',
       drawDesc: 'Open your Ticket Vault at https://jumbo.chottoday.com to auto-check results after the Dec 31 draw!',
       payoutTitle: 'Nenmatsu Jumbo 2026 Prize Claim Opens',
-      payoutDesc: 'Under ¥50,000 at booths; over ¥50,000 at Mizuho Bank (bring Residence Card/passport). Deadline: Jan 7, 2028.',
+      payoutDesc: '¥50,000 or less at a booth or Mizuho; over ¥50,000 at Mizuho Bank (seal over ¥1M, photo ID over ¥2M). Deadline: Jan 7, 2028.',
       customTitle: 'Personalized Lucky Day — Nenmatsu Jumbo 2026',
     },
   }[lang];
