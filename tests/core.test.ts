@@ -17,6 +17,7 @@ import {
   checkTicketAgainstDraw,
   expandRenbanPack,
   isValidTicketInput,
+  sanitizeVault,
 } from '../src/engine/ticketChecker';
 import {
   calculateBearingDeg,
@@ -243,5 +244,27 @@ describe('6. Vietnamese Typography Regression Guard', () => {
     // Canvas export must wait for webfonts & prioritize Noto Serif for VI
     expect(cardSrc).toContain('document.fonts?.ready');
     expect(cardSrc).toContain('"Noto Serif", "Shippori Mincho"');
+  });
+});
+
+describe('Vault sanitizer (untrusted localStorage)', () => {
+  it('returns [] for non-array or garbage input without throwing', () => {
+    for (const bad of [null, undefined, 42, 'x', { x: 1 }, true]) {
+      expect(sanitizeVault(bad)).toEqual([]);
+    }
+  });
+
+  it('keeps valid tickets, drops malformed and duplicate-id entries', () => {
+    const good = { id: 'a', lotteryType: 'jumbo', group: 22, number: '146503', addedAt: '2026-11-28T00:00:00.000Z' };
+    const result = sanitizeVault([
+      good,
+      good,
+      null,
+      { ...good, id: 'b', number: '246503' },
+      { ...good, id: 'c', group: 201 },
+      { ...good, id: 'd', lotteryType: 'loto' },
+      { ...good, id: 'e', group: 100, lotteryType: 'mini' },
+    ]);
+    expect(result.map((t) => t.id)).toEqual(['a', 'e']);
   });
 });

@@ -8,6 +8,7 @@ import { NumerologySection } from './components/numerology/NumerologySection';
 import { HistoryVaultSection } from './components/history/HistoryVaultSection';
 import { ProbabilityLabSection } from './components/lab/ProbabilityLabSection';
 import { CultureSection } from './components/culture/CultureSection';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 const KarmicMapSection = lazy(() =>
   import('./components/map/KarmicMapSection').then((m) => ({ default: m.KarmicMapSection }))
@@ -84,7 +85,9 @@ export function App() {
               </section>
             }
           >
-            <KarmicMapSection lang={lang} profile={profile} />
+            <ErrorBoundary variant="section">
+              <KarmicMapSection lang={lang} profile={profile} />
+            </ErrorBoundary>
           </Suspense>
 
           <HistoryVaultSection lang={lang} profile={profile} />

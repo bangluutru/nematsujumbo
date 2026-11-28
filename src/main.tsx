@@ -13,9 +13,14 @@ import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './styles/tokens.css';
 import { App } from './App';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary
+      resetStorageKeys={['jumbo_enishi_2026_vault_v1', 'jumbo_enishi_2026_lang']}
+    >
+      <App />
+    </ErrorBoundary>
   </StrictMode>
 );
