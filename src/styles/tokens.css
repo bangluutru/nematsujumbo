@@ -80,10 +80,10 @@ html[lang="ja"] {
     text-rendering: optimizeLegibility;
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 1023px) {
     html {
       scroll-padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
-      scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+      scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
     }
   }
 
@@ -232,10 +232,10 @@ html[lang="ja"] {
 }
 
 /* ============================================================================
-   COMPACT SINGLE-ROW RESPONSIVE SITE HEADER (Modern Web Guidance `navbar`)
-   - Under 12% viewport height on mobile (< 56px), single row, zero stacked bars.
-   - Desktop/tablet uses one semantic <nav> whose `.is-wide` state switches
-     automatically from Popover to inline when `scrollWidth <= clientWidth`.
+   COMPACT SINGLE-ROW RESPONSIVE SITE HEADER
+   - Desktop (>= 1024px): all 5 navigation items displayed inline on a single row.
+   - Tablet & Mobile (< 1024px): uncluttered top bar (Brand + Language); primary
+     section navigation moves to the fixed thumb-zone bottom bar.
    ============================================================================ */
 .site-header {
   container: site-header / inline-size;
@@ -246,10 +246,6 @@ html[lang="ja"] {
   background: rgb(250 247 242 / 0.96);
   backdrop-filter: blur(12px);
   padding-block-start: env(safe-area-inset-top, 0px);
-}
-
-.site-header.is-measuring * {
-  transition: none !important;
 }
 
 .header-inner {
@@ -263,89 +259,43 @@ html[lang="ja"] {
   padding-inline: max(0.875rem, env(safe-area-inset-left, 0px)) max(0.875rem, env(safe-area-inset-right, 0px));
 }
 
-.header-inner > * {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
 .site-nav {
   display: none;
-  align-items: center;
+  min-inline-size: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .site-nav {
     display: flex;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-}
 
-.site-header .menu-button {
-  anchor-name: --menu-button;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-block-size: max(36px, var(--target-size));
-  padding: 0.4rem 0.75rem;
-  border-radius: 0.7rem;
-  border: 1px solid var(--seal-border-strong);
-  background: var(--washi-card);
-  color: var(--ink);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.site-header .menu-button:hover {
-  border-color: var(--torii);
-  color: var(--torii-text);
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .site-header .site-menu {
   list-style: none;
-  margin: 0;
-  padding: 0.5rem;
-  position: fixed;
-  inset: auto;
-  /* Fallback before CSS anchor() for browsers lacking Anchor Positioning */
-  inset-block-start: calc(4.1rem + env(safe-area-inset-top, 0px));
-  inset-block-start: anchor(--menu-button bottom);
-  inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
-  inline-size: min(82dvw, 18rem);
-  max-inline-size: calc(100dvw - 2rem);
-  block-size: fit-content;
-  max-block-size: calc(100dvh - 6rem);
-  margin-block-start: 0.5rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--seal-border-strong);
-  border-radius: 1rem;
-  background: var(--washi-card);
-  box-shadow: var(--shadow-elevated);
-  scroll-target-group: auto;
-}
-
-.site-header .site-menu[popover]:is(:popover-open, .\:popover-open) {
+  margin: 0 auto;
+  padding: 0;
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-@supports not selector(:popover-open) {
-  .site-header .site-menu[popover]:not(.\:popover-open) {
-    display: none;
-  }
+  flex-direction: row;
+  align-items: center;
+  gap: 0.2rem;
 }
 
 .site-header .site-menu a {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  inline-size: 100%;
-  min-block-size: max(40px, var(--target-size));
-  padding: 0.5rem 0.75rem;
+  gap: 0.35rem;
+  min-block-size: 38px;
+  padding: 0.42rem 0.55rem;
   border-radius: 0.65rem;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink-secondary);
   text-decoration: none;
@@ -354,19 +304,31 @@ html[lang="ja"] {
   transition: background-color 150ms ease, color 150ms ease;
 }
 
+@media (min-width: 1180px) {
+  .site-header .site-menu {
+    gap: 0.3rem;
+  }
+
+  .site-header .site-menu a {
+    gap: 0.45rem;
+    padding: 0.45rem 0.72rem;
+    font-size: 0.82rem;
+  }
+}
+
 .site-header .site-menu a:hover {
   background: var(--washi-muted);
   color: var(--ink);
 }
 
-/* Scrollspy + current-section indicator (non-color underline survives forced colors) */
-.site-header .site-menu a:is(:target-current, [aria-current="location"]) {
+/* Scrollspy current-section indicator driven by IntersectionObserver aria-current (single active item, survives forced colors) */
+.site-header .site-menu a[aria-current="location"] {
   color: var(--torii-text);
   background: var(--torii-soft);
   font-weight: 700;
 }
 
-.site-header .site-menu a:is(:target-current, [aria-current="location"])::after {
+.site-header .site-menu a[aria-current="location"]::after {
   content: "";
   position: absolute;
   inset-inline: 0.65rem;
@@ -375,50 +337,23 @@ html[lang="ja"] {
   border-radius: 2px;
 }
 
-/* Wide desktop layout: inline single-row nav */
-.site-header.is-wide .menu-button {
-  display: none;
+/* Container-responsive details:
+   - Compact laptops (1024px–1179px): hide decorative nav icons so all 5 links fit cleanly in VI/JA/EN.
+   - Roomy tablets (640px–1023px) & wide desktops (>= 1360px): show brand subtitle. */
+@container site-header (inline-size >= 1024px) and (inline-size < 1180px) {
+  .site-menu-icon {
+    display: none;
+  }
 }
 
-.site-header.is-wide .site-menu {
-  position: static;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.15rem;
-  inline-size: auto;
-  max-inline-size: none;
-  block-size: auto;
-  max-block-size: none;
-  overflow: visible;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.site-header.is-wide .site-menu::backdrop {
-  display: none;
-}
-
-.site-header.is-wide .site-menu a {
-  inline-size: auto;
-  min-block-size: 36px;
-  padding: 0.4rem 0.65rem;
-  font-size: 0.8rem;
-}
-
-/* Compact header adaptation via container query (keeps inline nav unclipped on laptops & phones) */
-@container site-header (inline-size < 1180px) {
+@container site-header (inline-size < 640px) {
   .brand-subtitle {
     display: none;
   }
 }
 
-@container site-header (inline-size < 520px) {
-  .header-countdown {
+@container site-header (inline-size >= 1024px) and (inline-size < 1360px) {
+  .brand-subtitle {
     display: none;
   }
 }
@@ -430,7 +365,7 @@ html[lang="ja"] {
 }
 
 /* ============================================================================
-   MOBILE THUMB-ZONE BOTTOM NAVIGATION BAR (< 768px)
+   MOBILE & TABLET THUMB-ZONE BOTTOM NAVIGATION BAR (< 1024px)
    Compact (~58px + safe area), one-thumb access to all 5 webapp modules.
    ============================================================================ */
 .mobile-bottom-nav {
@@ -446,7 +381,7 @@ html[lang="ja"] {
   box-shadow: 0 -8px 24px -10px rgb(26 29 33 / 0.15);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .mobile-bottom-nav {
     display: none;
   }
@@ -456,10 +391,10 @@ html[lang="ja"] {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   list-style: none;
-  margin: 0;
+  margin: 0 auto;
+  max-inline-size: 46rem;
   padding: 0.2rem 0.25rem;
   gap: 0.125rem;
-  scroll-target-group: auto;
 }
 
 .mobile-bottom-nav-link {
@@ -482,12 +417,26 @@ html[lang="ja"] {
   transition: color 140ms ease, background-color 140ms ease;
 }
 
-.mobile-bottom-nav-link:is(:target-current, [aria-current="location"]) {
+@media (min-width: 640px) and (max-width: 1023px) {
+  .mobile-bottom-nav-list {
+    padding: 0.3rem 0.75rem;
+    gap: 0.35rem;
+  }
+
+  .mobile-bottom-nav-link {
+    min-block-size: 56px;
+    padding: 0.35rem 0.4rem;
+    font-size: 0.74rem;
+    gap: 0.22rem;
+  }
+}
+
+.mobile-bottom-nav-link[aria-current="location"] {
   color: var(--torii-text);
   background: var(--torii-soft);
 }
 
-.mobile-bottom-nav-link:is(:target-current, [aria-current="location"])::before {
+.mobile-bottom-nav-link[aria-current="location"]::before {
   content: "";
   position: absolute;
   inset-block-start: 0;
@@ -794,8 +743,8 @@ details.washi-disclosure[open] .disclosure-chevron {
 }
 
 @media (forced-colors: active) {
-  .site-header .site-menu a:is(:target-current, [aria-current="location"])::after,
-  .mobile-bottom-nav-link:is(:target-current, [aria-current="location"])::before,
+  .site-header .site-menu a[aria-current="location"]::after,
+  .mobile-bottom-nav-link[aria-current="location"]::before,
   .mwg-tab[aria-selected="true"]::after {
     border-color: Highlight;
   }

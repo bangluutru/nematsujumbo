@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { DICT, type Lang } from '../../i18n';
 import {
   ToriiIcon,
@@ -7,7 +6,6 @@ import {
   TicketVaultIcon,
   DiceSimIcon,
   StoryScrollIcon,
-  MenuLinesIcon,
 } from '../icons';
 
 export type SectionId = 'numerology' | 'map' | 'history' | 'lab' | 'culture';
@@ -27,20 +25,14 @@ function getDaysRemaining2026(): number {
 }
 
 /**
- * Compact single-row responsive Header adhering to Modern Web Guidance `navbar`:
- * - Mobile (< 768px): compact single bar (< 56px, < 8% viewport height); primary
- *   navigation lives in the thumb-zone MobileBottomNav.
- * - Tablet/Desktop (>= 768px): single semantic <nav> that measures `scrollWidth <= clientWidth`
- *   to switch automatically between native Popover menu and inline links without hard breakpoints.
+ * Compact single-row responsive Header:
+ * - Desktop (>= 1024px): all 5 sections spread cleanly inline on one row — no menu toggle needed.
+ * - Tablet & Mobile (< 1024px): single uncluttered top bar (Brand + Countdown on tablet + Language);
+ *   primary section navigation moves down to the thumb-zone MobileBottomNav.
  */
 export function Header({ lang, onChangeLang, activeSection, onNavigate }: HeaderProps) {
   const t = DICT[lang];
   const daysLeft = getDaysRemaining2026();
-  const headerRef = useRef<HTMLElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLUListElement>(null);
-  const lastWidthRef = useRef<number>(0);
-  const [isWide, setIsWide] = useState(false);
 
   const navItems: Array<{ id: SectionId; label: string; Icon: typeof OmikujiBoxIcon }> = [
     { id: 'numerology', label: t.nav.numerology, Icon: OmikujiBoxIcon },
@@ -50,79 +42,18 @@ export function Header({ lang, onChangeLang, activeSection, onNavigate }: Header
     { id: 'culture', label: t.nav.culture, Icon: StoryScrollIcon },
   ];
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof ResizeObserver === 'undefined') return;
-    const header = headerRef.current;
-    const inner = innerRef.current;
-    const menu = menuRef.current;
-    if (!header || !inner || !menu) return;
-
-    const measure = (force = false) => {
-      const currentWidth = header.clientWidth;
-      // On phones (< 768px), mobile bottom nav handles primary sections
-      if (currentWidth < 768) {
-        setIsWide(false);
-        menu.setAttribute('popover', 'auto');
-        lastWidthRef.current = currentWidth;
-        return;
-      }
-      if (!force && !header.classList.contains('is-wide') && currentWidth <= lastWidthRef.current) {
-        return;
-      }
-      lastWidthRef.current = currentWidth;
-
-      const wasOpen = menu.matches(':popover-open') || menu.classList.contains(':popover-open');
-      header.classList.add('is-measuring');
-      header.classList.add('is-wide');
-      menu.removeAttribute('popover');
-
-      const fitsInline = inner.scrollWidth <= inner.clientWidth + 1;
-      if (fitsInline) {
-        setIsWide(true);
-      } else {
-        header.classList.remove('is-wide');
-        menu.setAttribute('popover', 'auto');
-        setIsWide(false);
-        if (wasOpen && typeof menu.showPopover === 'function') {
-          try {
-            menu.showPopover();
-          } catch {
-            // Ignore popover state error
-          }
-        }
-      }
-      requestAnimationFrame(() => header.classList.remove('is-measuring'));
-    };
-
-    measure(true);
-    const ro = new ResizeObserver(() => measure(false));
-    ro.observe(header);
-    ro.observe(menu);
-    return () => ro.disconnect();
-  }, [lang]);
-
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => {
     e.preventDefault();
-    const menu = menuRef.current;
-    if (menu && !isWide && typeof menu.hidePopover === 'function') {
-      try {
-        menu.hidePopover();
-      } catch {
-        // Ignore if not open
-      }
-    }
     onNavigate(id);
   };
 
-  const menuPopoverProps = isWide ? {} : ({ popover: 'auto' } as Record<string, string>);
-
   return (
-    <header ref={headerRef} className={`site-header${isWide ? ' is-wide' : ''}`}>
-      <div ref={innerRef} className="header-inner">
+    <header className="site-header">
+      <div className="header-inner">
         {/* Brand Lockup */}
         <a
           href="#top"
-          className="flex min-h-[40px] items-center gap-2 text-left no-underline"
+          className="flex min-h-[40px] shrink-0 items-center gap-2 text-left no-underline"
         >
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--torii)]/35 bg-[var(--washi-card)] shadow-xs">
             <ToriiIcon size={21} />
@@ -141,20 +72,9 @@ export function Header({ lang, onChangeLang, activeSection, onNavigate }: Header
           </div>
         </a>
 
-        {/* Desktop / Tablet Adaptive Semantic Navigation (`navbar` + `scrollspy`) */}
+        {/* Desktop Inline Semantic Navigation (>= 1024px) */}
         <nav className="site-nav" aria-label="Primary">
-          <button
-            type="button"
-            className="menu-button"
-            aria-controls="site-menu"
-            popoverTarget="site-menu"
-            popoverTargetAction="toggle"
-          >
-            <MenuLinesIcon size={18} />
-            <span>{lang === 'ja' ? 'メニュー' : lang === 'en' ? 'Menu' : 'Mục lục'}</span>
-          </button>
-
-          <ul id="site-menu" ref={menuRef} className="site-menu" {...menuPopoverProps}>
+          <ul className="site-menu">
             {navItems.map(({ id, label, Icon }) => {
               const active = activeSection === id;
               return (
@@ -164,7 +84,7 @@ export function Header({ lang, onChangeLang, activeSection, onNavigate }: Header
                     onClick={(e) => handleLinkClick(e, id)}
                     aria-current={active ? 'location' : undefined}
                   >
-                    <Icon size={16} />
+                    <Icon size={16} className="site-menu-icon shrink-0" />
                     <span>{label}</span>
                   </a>
                 </li>
@@ -173,10 +93,10 @@ export function Header({ lang, onChangeLang, activeSection, onNavigate }: Header
           </ul>
         </nav>
 
-        {/* Right Actions: Countdown + Language Switcher */}
-        <div className="flex items-center gap-2">
+        {/* Right Actions: Countdown (Tablet & Wide Desktop) + Language Switcher */}
+        <div className="flex shrink-0 items-center gap-2">
           {daysLeft > 0 && (
-            <div className="header-countdown hidden items-center gap-1 rounded-full border border-[var(--kinpaku)]/40 bg-[var(--kinpaku-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--kinpaku-text)] 2xl:inline-flex">
+            <div className="header-countdown hidden items-center gap-1 rounded-full border border-[var(--kinpaku)]/40 bg-[var(--kinpaku-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--kinpaku-text)] md:inline-flex lg:hidden 2xl:inline-flex">
               <span>{t.brand.countdownPrefix}</span>
               <span className="font-ticket text-xs font-bold text-[var(--torii-text)]">
                 {daysLeft}

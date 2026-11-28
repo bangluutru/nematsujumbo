@@ -434,10 +434,10 @@ export const DICT: Record<Lang, TranslationDict> = {
     },
     nav: {
       numerology: '数秘・おみくじ',
-      map: '全国47都道府県マップ',
-      history: '過去結果・マイ宝くじ箱',
+      map: '47都道府県マップ',
+      history: '過去結果・宝くじ箱',
       lab: '確率ラボ',
-      culture: '吉日・実話・ガイド',
+      culture: '吉日・実話',
     },
     hero: {
       eyebrow: '年末ジャンボ宝くじ 2026 · エンタメ・日本文化・確率リテラシー',

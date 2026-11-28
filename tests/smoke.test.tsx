@@ -12,10 +12,13 @@ describe('Render smoke tests', () => {
     // The map is lazy: only its placeholder is present before the section scrolls into view.
     expect(html).toContain('id="map"');
     expect(html).not.toContain('maplibregl');
-    // Mobile thumb-zone nav, adaptive site header, and keyboard skip link are present
+    // Desktop inline nav, mobile/tablet bottom nav, compact site header, and skip link are present
     expect(html).toContain('mobile-bottom-nav');
     expect(html).toContain('site-header');
+    expect(html).toContain('site-nav');
     expect(html).toContain('skip-link');
+    // Desktop header displays menu items inline directly without a collapsible "Mục lục" toggle button
+    expect(html).not.toContain('menu-button');
   });
 
   it('ErrorBoundary renders healthy children untouched', () => {

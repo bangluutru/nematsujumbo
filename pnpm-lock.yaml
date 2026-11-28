@@ -23,9 +23,6 @@ importers:
       '@fontsource/shippori-mincho':
         specifier: ^5.2.5
         version: 5.3.0
-      '@oddbird/popover-polyfill':
-        specifier: ^0.7.3
-        version: 0.7.3
       maplibre-gl:
         specifier: ^6.19.0
         version: 6.19.0(@types/react@19.3.3)(react@19.3.1)
@@ -364,9 +361,6 @@ packages:
 
   '@maplibre/vt-pbf@4.3.3':
     resolution: {integrity: sha512-dEe5XUd64RQbxNxy2OzIkJnwNDWjVmSXjCd0A7zLirm7QJ/WWbmtDFIkfsiM4yt1cplqzG6oSivRYeWx1SM1yg==}
-
-  '@oddbird/popover-polyfill@0.7.3':
-    resolution: {integrity: sha512-uOY7RLqS1M12u+EzZHQ8vPSh3NjwDlb4qwJ1WDzQ0inZ14+47Vv0NNs+1Lh4PtX1nLiiCbfJyIxPRHsgBTvhvg==}
 
   '@rolldown/pluginutils@1.0.0-beta.27':
     resolution: {integrity: sha512-+d0F4MKMCbeVUJwG96uQ4SgAznZNSq93I3V+9NHA4OpvqG8mRCpGdKmK8l/dl02h2CCDHwW2FqilnTyDcAnqjA==}
@@ -1347,8 +1341,6 @@ snapshots:
       '@mapbox/point-geometry': 1.1.0
       '@types/geojson': 7946.0.16
       pbf: 5.2.0
-
-  '@oddbird/popover-polyfill@0.7.3': {}
 
   '@rolldown/pluginutils@1.0.0-beta.27': {}
 

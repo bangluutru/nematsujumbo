@@ -15,11 +15,6 @@ import './styles/tokens.css';
 import { App } from './App';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
-// Modern Web Guidance: feature-detect native Popover API and load polyfill ONLY if missing.
-if (typeof HTMLElement !== 'undefined' && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
-  void import('@oddbird/popover-polyfill');
-}
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary

@@ -1,4 +1,4 @@
-import type { Lang } from '../../i18n';
+import { DICT, type Lang } from '../../i18n';
 import type { SectionId } from './Header';
 import {
   OmikujiBoxIcon,
@@ -39,11 +39,13 @@ const SHORT_LABELS: Record<Lang, Record<SectionId, string>> = {
 };
 
 /**
- * Thumb-zone Mobile Bottom Navigation Bar (< 768px) — Modern Web Guidance
+ * Thumb-zone Bottom Navigation Bar for Mobile & Tablet (< 1024px) — Modern Web Guidance
  * (`form-factor-adaptation` + `content-first-noise-reduction` + `scrollspy`).
+ * Shows crisp compact labels on phones (< 640px) and full section labels on tablets (640px–1023px).
  */
 export function MobileBottomNav({ lang, activeSection, onNavigate }: MobileBottomNavProps) {
-  const labels = SHORT_LABELS[lang];
+  const shortLabels = SHORT_LABELS[lang];
+  const fullLabels = DICT[lang].nav;
   const items: Array<{ id: SectionId; Icon: typeof OmikujiBoxIcon }> = [
     { id: 'numerology', Icon: OmikujiBoxIcon },
     { id: 'map', Icon: EhoCompassIcon },
@@ -53,7 +55,7 @@ export function MobileBottomNav({ lang, activeSection, onNavigate }: MobileBotto
   ];
 
   return (
-    <nav className="mobile-bottom-nav" aria-label="Mobile sections">
+    <nav className="mobile-bottom-nav" aria-label="Mobile and tablet sections">
       <ul className="mobile-bottom-nav-list">
         {items.map(({ id, Icon }) => {
           const active = activeSection === id;
@@ -69,7 +71,8 @@ export function MobileBottomNav({ lang, activeSection, onNavigate }: MobileBotto
                 className="mobile-bottom-nav-link"
               >
                 <Icon size={20} />
-                <span>{labels[id]}</span>
+                <span className="sm:hidden">{shortLabels[id]}</span>
+                <span className="hidden sm:inline">{fullLabels[id]}</span>
               </a>
             </li>
           );
