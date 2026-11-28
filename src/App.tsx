@@ -9,6 +9,7 @@ import { HistoryVaultSection } from './components/history/HistoryVaultSection';
 import { ProbabilityLabSection } from './components/lab/ProbabilityLabSection';
 import { CultureSection } from './components/culture/CultureSection';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { LazyOnVisible } from './components/common/LazyOnVisible';
 
 const KarmicMapSection = lazy(() =>
   import('./components/map/KarmicMapSection').then((m) => ({ default: m.KarmicMapSection }))
@@ -76,19 +77,29 @@ export function App() {
             onJumpToMap={() => handleNavigate('map')}
           />
 
-          <Suspense
-            fallback={
+          <LazyOnVisible
+            placeholder={
               <section id="map" className="scroll-mt-32 border-t border-[var(--seal-border)] py-10">
-                <div className="washi-card p-8 text-center text-sm text-[var(--ink-muted)]">
-                  Loading 47-prefecture Japan Map...
+                <div className="washi-card flex min-h-[420px] items-center justify-center p-8 text-center text-sm text-[var(--ink-muted)]">
+                  {DICT[lang].map.sectionTitle}
                 </div>
               </section>
             }
           >
-            <ErrorBoundary variant="section">
-              <KarmicMapSection lang={lang} profile={profile} />
-            </ErrorBoundary>
-          </Suspense>
+            <Suspense
+              fallback={
+                <section id="map" className="scroll-mt-32 border-t border-[var(--seal-border)] py-10">
+                  <div className="washi-card flex min-h-[420px] items-center justify-center p-8 text-center text-sm text-[var(--ink-muted)]">
+                    {DICT[lang].map.sectionTitle}
+                  </div>
+                </section>
+              }
+            >
+              <ErrorBoundary variant="section">
+                <KarmicMapSection lang={lang} profile={profile} />
+              </ErrorBoundary>
+            </Suspense>
+          </LazyOnVisible>
 
           <HistoryVaultSection lang={lang} profile={profile} />
 

@@ -45,7 +45,16 @@ export function NumerologySection({
     const parts = dob.split('-').map(Number);
     if (parts.length !== 3 || parts.some(Number.isNaN)) return;
     const [birthYear, birthMonth, birthDay] = parts;
-    if (birthYear < 1920 || birthYear > 2026) return;
+    // Keep in sync with the <input type="date"> min/max below and reject impossible dates (e.g. 31 Feb).
+    if (birthYear < 1925 || birthYear > 2020) return;
+    const probe = new Date(birthYear, birthMonth - 1, birthDay);
+    if (
+      probe.getFullYear() !== birthYear ||
+      probe.getMonth() !== birthMonth - 1 ||
+      probe.getDate() !== birthDay
+    ) {
+      return;
+    }
 
     setShaking(true);
     window.setTimeout(() => {
@@ -131,6 +140,7 @@ export function NumerologySection({
               <input
                 id="name-input"
                 type="text"
+                maxLength={60}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t.numerology.namePlaceholder}
