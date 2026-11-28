@@ -55,6 +55,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
   const [query, setQuery] = useState('');
   const [selectedBoothId, setSelectedBoothId] = useState<string>('tokyo-nishiginza');
   const [mapReady, setMapReady] = useState(false);
+  const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -181,6 +182,15 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
     }
   }, [scoredBooths, selectedScored, origin, mapReady]);
 
+  // Resize MapLibre cleanly whenever mobile toggles back to map view
+  useEffect(() => {
+    if (mobileView !== 'map') return;
+    const map = mapRef.current;
+    if (!map) return;
+    const id = requestAnimationFrame(() => map.resize());
+    return () => cancelAnimationFrame(id);
+  }, [mobileView]);
+
   // Smoothly fly map when selecting a booth
   useEffect(() => {
     const map = mapRef.current;
@@ -218,8 +228,8 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
   };
 
   return (
-    <section id="map" className="scroll-mt-36 border-t border-[var(--seal-border)] py-10">
-      <div className="mb-6">
+    <section id="map" tabIndex={-1} className="scroll-mt-20 border-t border-[var(--seal-border)] py-8 sm:py-10">
+      <div className="mb-5 sm:mb-6">
         <h2 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
           {t.map.sectionTitle}
         </h2>
@@ -229,15 +239,15 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
       </div>
 
       {/* Controls Bar */}
-      <div className="washi-card p-4 sm:p-5">
+      <div className="washi-card p-3.5 sm:p-5">
         <div className="grid gap-3 md:grid-cols-12">
           {/* GPS + Quick City Anchors */}
-          <div className="flex flex-wrap items-center gap-2 md:col-span-7">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center md:col-span-7">
             <button
               type="button"
               onClick={handleGeolocate}
               disabled={locating}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--aizome)] px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-90 disabled:opacity-60"
+              className="col-span-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[var(--aizome)] px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
             >
               <LocateCrosshairIcon size={16} className="text-white" />
               <span>{locating ? t.map.locatingBtn : t.map.locateBtn}</span>
@@ -261,7 +271,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                   });
                 }
               }}
-              className="rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-bg)] px-3 py-2 text-xs font-semibold text-[var(--ink)]"
+              className="w-full rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-bg)] px-3 py-2 text-xs font-semibold text-[var(--ink)] sm:w-auto"
             >
               {MAJOR_CITY_ANCHORS.map((c) => (
                 <option key={c.id} value={`${c.lat},${c.lng}`}>
@@ -277,7 +287,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
               id="pref-filter-select"
               value={prefCode}
               onChange={(e) => setPrefCode(e.target.value)}
-              className="rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-bg)] px-3 py-2 text-xs font-semibold text-[var(--ink)]"
+              className="w-full rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-bg)] px-3 py-2 text-xs font-semibold text-[var(--ink)] sm:w-auto"
             >
               <option value="ALL">{t.map.allPrefectures}</option>
               {PREFECTURES_47.map((p) => (
@@ -286,11 +296,11 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                 </option>
               ))}
             </select>
-            {geoStatus && <span className="text-xs text-[var(--torii-text)]">{geoStatus}</span>}
+            {geoStatus && <span className="col-span-2 text-xs text-[var(--torii-text)]">{geoStatus}</span>}
           </div>
 
           {/* IME-Safe Search + Sort */}
-          <div className="flex flex-wrap items-center gap-2 md:col-span-5 md:justify-end">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center md:col-span-5 md:justify-end">
             <div className="relative flex-1 min-w-[190px]">
               <SearchBrushIcon
                 size={16}
@@ -309,18 +319,18 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                 }}
                 placeholder={t.map.searchPlaceholder}
                 aria-label={t.map.searchPlaceholder}
-                className="w-full rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-bg)] py-2 pl-9 pr-3 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
+                className="w-full rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-bg)] py-2 pl-9 pr-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
               />
             </div>
 
-            <div className="inline-flex rounded-xl border border-[var(--seal-border)] bg-[var(--washi-bg)] p-0.5 text-xs">
+            <div className="h-scroll-chips h-scroll-chips-md-wrap rounded-xl border border-[var(--seal-border)] bg-[var(--washi-bg)] p-1 text-xs">
               {(['karmic', 'nearest', 'sacred'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setSortMode(mode)}
                   aria-pressed={sortMode === mode}
-                  className={`rounded-lg px-2.5 py-1.5 font-semibold transition ${
+                  className={`min-h-[38px] rounded-lg px-3 py-1.5 font-semibold transition ${
                     sortMode === mode
                       ? 'bg-[var(--torii)] text-white'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -338,14 +348,50 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
         </div>
       </div>
 
+      {/* Mobile View Switcher (< 1024px): cleanly separates Map & Compass from Booth List */}
+      <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-muted)] p-1 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileView('map')}
+          aria-pressed={mobileView === 'map'}
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
+            mobileView === 'map'
+              ? 'bg-[var(--washi-card)] text-[var(--torii-text)] shadow-xs'
+              : 'text-[var(--ink-secondary)]'
+          }`}
+        >
+          <EhoCompassIcon size={16} />
+          <span>{lang === 'ja' ? 'マップ・コンパス' : lang === 'en' ? 'Map & Compass' : 'Bản đồ & La bàn'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileView('list')}
+          aria-pressed={mobileView === 'list'}
+          className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
+            mobileView === 'list'
+              ? 'bg-[var(--washi-card)] text-[var(--torii-text)] shadow-xs'
+              : 'text-[var(--ink-secondary)]'
+          }`}
+        >
+          <BoothPinIcon size={16} />
+          <span>
+            {lang === 'ja'
+              ? `売り場一覧 (${scoredBooths.length})`
+              : lang === 'en'
+                ? `Booth List (${scoredBooths.length})`
+                : `Danh sách (${scoredBooths.length})`}
+          </span>
+        </button>
+      </div>
+
       {/* Main Split: Map + Compass on Left, Ranked Booth List on Right */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-7">
+      <div className="mt-4 grid gap-5 lg:mt-5 lg:grid-cols-12">
+        <div className={`space-y-4 lg:col-span-7 ${mobileView === 'list' ? 'hidden lg:block' : ''}`}>
           {/* Interactive MapLibre Container */}
           <div className="washi-card relative overflow-hidden">
             <div
               ref={mapContainerRef}
-              className="h-[340px] w-full bg-[#EFECE5] sm:h-[420px]"
+              className="h-[290px] w-full bg-[#EFECE5] sm:h-[400px]"
               aria-label="Interactive Map of Japan Takarakuji Booths"
             />
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--seal-border)] bg-[var(--washi-card)] px-4 py-2.5 text-xs text-[var(--ink-muted)]">
@@ -464,12 +510,12 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                   </div>
 
                   {/* Transit Directions Buttons */}
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-4 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
                     <a
                       href={buildGoogleMapsDirectionsUrl(selectedScored.booth, origin)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--torii)] px-3.5 py-2 text-xs font-bold text-white no-underline transition hover:bg-[var(--torii-hover)]"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[var(--torii)] px-4 py-2 text-xs font-bold text-white no-underline transition hover:bg-[var(--torii-hover)]"
                     >
                       <EhoCompassIcon size={15} className="text-white" />
                       <span>{t.map.googleMapsBtn}</span>
@@ -479,7 +525,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                       href={buildAppleMapsDirectionsUrl(selectedScored.booth)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-card)] px-3.5 py-2 text-xs font-bold text-[var(--ink)] no-underline transition hover:border-[var(--torii)]"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-card)] px-4 py-2 text-xs font-bold text-[var(--ink)] no-underline transition hover:border-[var(--torii)]"
                     >
                       <span>{t.map.appleMapsBtn}</span>
                       <ArrowOutIcon size={13} />
@@ -518,7 +564,11 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
         </div>
 
         {/* Right: Scrollable Ranked Booth Directory */}
-        <div className="washi-card flex max-h-[680px] flex-col overflow-hidden lg:col-span-5">
+        <div
+          className={`washi-card flex max-h-[580px] flex-col overflow-hidden lg:col-span-5 lg:max-h-[680px] ${
+            mobileView === 'map' ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
           <div className="border-b border-[var(--seal-border)] bg-[var(--washi-muted)]/60 px-4 py-3 text-xs font-bold text-[var(--ink-secondary)]">
             {sortMode === 'karmic'
               ? t.map.sortKarmic
@@ -528,7 +578,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
             ({scoredBooths.length})
           </div>
 
-          <div className="flex-1 divide-y divide-[var(--seal-border)] overflow-y-auto">
+          <div className="flex-1 divide-y divide-[var(--seal-border)] overflow-y-auto overscroll-contain">
             {scoredBooths.length === 0 ? (
               <p className="p-6 text-center text-sm text-[var(--ink-muted)]">{t.map.emptyState}</p>
             ) : (
@@ -539,8 +589,13 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                   <button
                     key={item.booth.id}
                     type="button"
-                    onClick={() => setSelectedBoothId(item.booth.id)}
-                    className={`flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left transition ${
+                    onClick={() => {
+                      setSelectedBoothId(item.booth.id);
+                      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                        setMobileView('map');
+                      }
+                    }}
+                    className={`flex min-h-[64px] w-full items-start justify-between gap-3 px-4 py-3.5 text-left transition ${
                       active
                         ? 'bg-[var(--torii-soft)]/70'
                         : 'bg-transparent hover:bg-[var(--washi-bg)]'

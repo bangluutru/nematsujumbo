@@ -70,7 +70,7 @@ export function ProbabilityLabSection({ lang }: ProbabilityLabSectionProps) {
   ];
 
   return (
-    <section id="lab" className="scroll-mt-36 border-t border-[var(--seal-border)] py-10">
+    <section id="lab" tabIndex={-1} className="scroll-mt-20 border-t border-[var(--seal-border)] py-8 sm:py-10">
       <div className="mb-6">
         <h2 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
           {t.lab.sectionTitle}

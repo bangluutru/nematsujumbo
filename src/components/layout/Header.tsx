@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { DICT, type Lang } from '../../i18n';
 import {
   ToriiIcon,
@@ -6,6 +7,7 @@ import {
   TicketVaultIcon,
   DiceSimIcon,
   StoryScrollIcon,
+  MenuLinesIcon,
 } from '../icons';
 
 export type SectionId = 'numerology' | 'map' | 'history' | 'lab' | 'culture';
@@ -24,9 +26,21 @@ function getDaysRemaining2026(): number {
   return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
 
+/**
+ * Compact single-row responsive Header adhering to Modern Web Guidance `navbar`:
+ * - Mobile (< 768px): compact single bar (< 56px, < 8% viewport height); primary
+ *   navigation lives in the thumb-zone MobileBottomNav.
+ * - Tablet/Desktop (>= 768px): single semantic <nav> that measures `scrollWidth <= clientWidth`
+ *   to switch automatically between native Popover menu and inline links without hard breakpoints.
+ */
 export function Header({ lang, onChangeLang, activeSection, onNavigate }: HeaderProps) {
   const t = DICT[lang];
   const daysLeft = getDaysRemaining2026();
+  const headerRef = useRef<HTMLElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLUListElement>(null);
+  const lastWidthRef = useRef<number>(0);
+  const [isWide, setIsWide] = useState(false);
 
   const navItems: Array<{ id: SectionId; label: string; Icon: typeof OmikujiBoxIcon }> = [
     { id: 'numerology', label: t.nav.numerology, Icon: OmikujiBoxIcon },
@@ -36,93 +50,166 @@ export function Header({ lang, onChangeLang, activeSection, onNavigate }: Header
     { id: 'culture', label: t.nav.culture, Icon: StoryScrollIcon },
   ];
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof ResizeObserver === 'undefined') return;
+    const header = headerRef.current;
+    const inner = innerRef.current;
+    const menu = menuRef.current;
+    if (!header || !inner || !menu) return;
+
+    const measure = (force = false) => {
+      const currentWidth = header.clientWidth;
+      // On phones (< 768px), mobile bottom nav handles primary sections
+      if (currentWidth < 768) {
+        setIsWide(false);
+        menu.setAttribute('popover', 'auto');
+        lastWidthRef.current = currentWidth;
+        return;
+      }
+      if (!force && !header.classList.contains('is-wide') && currentWidth <= lastWidthRef.current) {
+        return;
+      }
+      lastWidthRef.current = currentWidth;
+
+      const wasOpen = menu.matches(':popover-open') || menu.classList.contains(':popover-open');
+      header.classList.add('is-measuring');
+      header.classList.add('is-wide');
+      menu.removeAttribute('popover');
+
+      const fitsInline = inner.scrollWidth <= inner.clientWidth + 1;
+      if (fitsInline) {
+        setIsWide(true);
+      } else {
+        header.classList.remove('is-wide');
+        menu.setAttribute('popover', 'auto');
+        setIsWide(false);
+        if (wasOpen && typeof menu.showPopover === 'function') {
+          try {
+            menu.showPopover();
+          } catch {
+            // Ignore popover state error
+          }
+        }
+      }
+      requestAnimationFrame(() => header.classList.remove('is-measuring'));
+    };
+
+    measure(true);
+    const ro = new ResizeObserver(() => measure(false));
+    ro.observe(header);
+    ro.observe(menu);
+    return () => ro.disconnect();
+  }, [lang]);
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => {
+    e.preventDefault();
+    const menu = menuRef.current;
+    if (menu && !isWide && typeof menu.hidePopover === 'function') {
+      try {
+        menu.hidePopover();
+      } catch {
+        // Ignore if not open
+      }
+    }
+    onNavigate(id);
+  };
+
+  const menuPopoverProps = isWide ? {} : ({ popover: 'auto' } as Record<string, string>);
+
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--seal-border)] bg-[var(--washi-bg)]/95 backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          {/* Brand Lockup */}
-          <a
-            href="#top"
-            className="flex items-center gap-2.5 text-left no-underline"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--torii)]/35 bg-[var(--washi-card)] shadow-xs">
-              <ToriiIcon size={24} />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-bold leading-none text-[var(--ink)]">
-                  {t.brand.name}
-                </span>
-                <span className="hanko-seal px-1.5 py-0.5 text-[10px] leading-none">縁</span>
-              </div>
-              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{t.brand.subtitle}</p>
+    <header ref={headerRef} className={`site-header${isWide ? ' is-wide' : ''}`}>
+      <div ref={innerRef} className="header-inner">
+        {/* Brand Lockup */}
+        <a
+          href="#top"
+          className="flex min-h-[40px] items-center gap-2 text-left no-underline"
+        >
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--torii)]/35 bg-[var(--washi-card)] shadow-xs">
+            <ToriiIcon size={21} />
+          </span>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-display text-base font-bold leading-none text-[var(--ink)] sm:text-lg">
+                {lang === 'ja' ? 'ジャンボ縁' : 'Jumbo Enishi'}
+                <span className="brand-year"> 2026</span>
+              </span>
+              <span className="hanko-seal px-1.5 py-0.5 text-[10px] leading-none">縁</span>
             </div>
-          </a>
-
-          {/* Countdown + Language Switcher */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {daysLeft > 0 && (
-              <div className="hidden items-center gap-1.5 rounded-full border border-[var(--kinpaku)]/40 bg-[var(--kinpaku-soft)] px-3 py-1 text-xs font-semibold text-[var(--kinpaku-text)] md:inline-flex">
-                <span>{t.brand.countdownPrefix}</span>
-                <span className="font-ticket text-sm font-bold text-[var(--torii-text)]">
-                  {daysLeft}
-                </span>
-                <span>{t.brand.daysLeft}</span>
-              </div>
-            )}
-
-            <div
-              role="group"
-              aria-label="Language"
-              className="inline-flex rounded-full border border-[var(--seal-border-strong)] bg-[var(--washi-card)] p-0.5"
-            >
-              {(['vi', 'ja', 'en'] as const).map((code) => {
-                const active = lang === code;
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => onChangeLang(code)}
-                    aria-pressed={active}
-                    className={`rounded-full px-2.5 py-1 text-xs font-bold transition ${
-                      active
-                        ? 'bg-[var(--torii)] text-white shadow-xs'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {code === 'vi' ? 'VI' : code === 'ja' ? '日本語' : 'EN'}
-                  </button>
-                );
-              })}
-            </div>
+            <p className="brand-subtitle mt-0.5 text-[11px] text-[var(--ink-muted)]">
+              {t.brand.subtitle}
+            </p>
           </div>
-        </div>
+        </a>
 
-        {/* Semantic Main Navigation (single scrollable row on mobile) */}
-        <nav aria-label="Main sections" className="-mx-4 flex overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-          <ul className="flex min-w-max items-center gap-1.5">
+        {/* Desktop / Tablet Adaptive Semantic Navigation (`navbar` + `scrollspy`) */}
+        <nav className="site-nav" aria-label="Primary">
+          <button
+            type="button"
+            className="menu-button"
+            aria-controls="site-menu"
+            popoverTarget="site-menu"
+            popoverTargetAction="toggle"
+          >
+            <MenuLinesIcon size={18} />
+            <span>{lang === 'ja' ? 'メニュー' : lang === 'en' ? 'Menu' : 'Mục lục'}</span>
+          </button>
+
+          <ul id="site-menu" ref={menuRef} className="site-menu" {...menuPopoverProps}>
             {navItems.map(({ id, label, Icon }) => {
               const active = activeSection === id;
               return (
                 <li key={id}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(id)}
+                  <a
+                    href={`#${id}`}
+                    onClick={(e) => handleLinkClick(e, id)}
                     aria-current={active ? 'location' : undefined}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${
-                      active
-                        ? 'border-[var(--torii)] bg-[var(--torii-soft)] text-[var(--torii-text)]'
-                        : 'border-transparent bg-transparent text-[var(--ink-secondary)] hover:border-[var(--seal-border)] hover:bg-[var(--washi-card)] hover:text-[var(--ink)]'
-                    }`}
                   >
-                    <Icon size={17} />
+                    <Icon size={16} />
                     <span>{label}</span>
-                  </button>
+                  </a>
                 </li>
               );
             })}
           </ul>
         </nav>
+
+        {/* Right Actions: Countdown + Language Switcher */}
+        <div className="flex items-center gap-2">
+          {daysLeft > 0 && (
+            <div className="header-countdown hidden items-center gap-1 rounded-full border border-[var(--kinpaku)]/40 bg-[var(--kinpaku-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--kinpaku-text)] 2xl:inline-flex">
+              <span>{t.brand.countdownPrefix}</span>
+              <span className="font-ticket text-xs font-bold text-[var(--torii-text)]">
+                {daysLeft}
+              </span>
+              <span>{lang === 'ja' ? '日' : lang === 'en' ? 'd left' : 'ngày'}</span>
+            </div>
+          )}
+
+          <div
+            role="group"
+            aria-label="Language"
+            className="inline-flex rounded-full border border-[var(--seal-border-strong)] bg-[var(--washi-card)] p-0.5"
+          >
+            {(['vi', 'ja', 'en'] as const).map((code) => {
+              const active = lang === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => onChangeLang(code)}
+                  aria-pressed={active}
+                  className={`min-h-[34px] rounded-full px-2.5 py-1 text-xs font-bold transition ${
+                    active
+                      ? 'bg-[var(--torii)] text-white shadow-xs'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {code === 'vi' ? 'VI' : code === 'ja' ? '日本語' : 'EN'}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </header>
   );

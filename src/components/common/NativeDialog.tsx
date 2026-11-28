@@ -88,7 +88,11 @@ export function NativeDialog({
       className={maxWidthClass}
       {...closedByProp}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-[var(--seal-border)] px-5 py-4 sm:px-6">
+      {/* Mobile bottom-sheet handle visual cue (< 640px) */}
+      <div className="flex justify-center pt-2.5 sm:hidden" aria-hidden="true">
+        <span className="h-1.5 w-11 rounded-full bg-[var(--seal-border-strong)]" />
+      </div>
+      <div className="flex items-start justify-between gap-4 border-b border-[var(--seal-border)] px-5 py-3.5 sm:px-6 sm:py-4">
         <h1 id={titleId} className="font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
           {title}
         </h1>
@@ -96,7 +100,7 @@ export function NativeDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label={closeLabel}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--seal-border)] bg-[var(--washi-bg)] text-[var(--ink-secondary)] transition hover:border-[var(--torii)] hover:text-[var(--torii-text)]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--seal-border)] bg-[var(--washi-bg)] text-[var(--ink-secondary)] transition hover:border-[var(--torii)] hover:text-[var(--torii-text)]"
         >
           <CloseCrossIcon size={18} />
         </button>

@@ -122,7 +122,7 @@ export function CultureSection({ lang, recommendedLuckyDate }: CultureSectionPro
   };
 
   return (
-    <section id="culture" className="scroll-mt-36 border-t border-[var(--seal-border)] py-10">
+    <section id="culture" tabIndex={-1} className="scroll-mt-20 border-t border-[var(--seal-border)] py-8 sm:py-10">
       <div className="mb-6">
         <h2 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
           {t.culture.sectionTitle}
@@ -164,41 +164,8 @@ export function CultureSection({ lang, recommendedLuckyDate }: CultureSectionPro
           <span className="rounded-full border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2.5 py-0.5 text-[var(--warning-text)]">⚠ {t.culture.legendCaution}</span>
         </div>
 
-        {/* 32-day interactive grid */}
-        <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8">
-          {SALE_CALENDAR_2026.map((day) => {
-            const isSelected = selectedDay.date === day.date;
-            return (
-              <button
-                key={day.date}
-                type="button"
-                onClick={() => setSelectedDay(day)}
-                aria-pressed={isSelected}
-                className={`flex flex-col items-start rounded-xl border p-2 text-left transition ${ratingCellStyle[day.rating]} ${
-                  isSelected ? 'ring-2 ring-[var(--ink)] ring-offset-1' : 'hover:opacity-90'
-                }`}
-              >
-                <div className="flex w-full items-center justify-between text-[10px] opacity-85">
-                  <span>{day.month}/{day.dayOfMonth}</span>
-                  <span>{weekdayLabels[day.weekdayIndex]}</span>
-                </div>
-                <div className="mt-0.5 text-xs font-bold">{day.rokuyo}</div>
-                <div className="mt-1 flex flex-wrap gap-0.5">
-                  {day.rating === 'supreme' && <LuckyDayStarIcon size={12} />}
-                  {day.rating === 'caution' && <WarningFujojuIcon size={12} />}
-                  {day.tags.slice(0, 2).map((tag) => (
-                    <span key={tag} className="text-[9px] font-bold leading-tight">
-                      {TAG_LABELS[tag]}
-                    </span>
-                  ))}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Selected Day Detail Bar */}
-        <div className="mt-4 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-bg)] p-4">
+        {/* Selected Day Detail Bar placed directly above grid so mobile taps reveal details immediately */}
+        <div className="mt-4 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-bg)] p-3.5 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-ticket text-base font-bold text-[var(--ink)]">
@@ -229,6 +196,39 @@ export function CultureSection({ lang, recommendedLuckyDate }: CultureSectionPro
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
             {selectedDay.note[lang]}
           </p>
+        </div>
+
+        {/* 32-day interactive grid */}
+        <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-8">
+          {SALE_CALENDAR_2026.map((day) => {
+            const isSelected = selectedDay.date === day.date;
+            return (
+              <button
+                key={day.date}
+                type="button"
+                onClick={() => setSelectedDay(day)}
+                aria-pressed={isSelected}
+                className={`flex min-h-[64px] flex-col items-start rounded-xl border p-2 text-left transition ${ratingCellStyle[day.rating]} ${
+                  isSelected ? 'ring-2 ring-[var(--ink)] ring-offset-1' : 'hover:opacity-90'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between text-[10px] opacity-85">
+                  <span>{day.month}/{day.dayOfMonth}</span>
+                  <span>{weekdayLabels[day.weekdayIndex]}</span>
+                </div>
+                <div className="mt-0.5 text-xs font-bold">{day.rokuyo}</div>
+                <div className="mt-1 flex flex-wrap gap-0.5">
+                  {day.rating === 'supreme' && <LuckyDayStarIcon size={12} />}
+                  {day.rating === 'caution' && <WarningFujojuIcon size={12} />}
+                  {day.tags.slice(0, 2).map((tag) => (
+                    <span key={tag} className="text-[9px] font-bold leading-tight">
+                      {TAG_LABELS[tag]}
+                    </span>
+                  ))}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -429,11 +429,12 @@ export function CultureSection({ lang, recommendedLuckyDate }: CultureSectionPro
           </div>
         </div>
 
-        <div className="washi-card p-5 lg:col-span-5">
-          <h3 className="font-display text-lg font-bold text-[var(--ink)]">
-            {t.culture.glossaryTitle}
-          </h3>
-          <dl className="mt-3 divide-y divide-[var(--seal-border)] text-xs">
+        <details className="washi-card washi-disclosure p-5 lg:col-span-5" open>
+          <summary className="font-display text-lg font-bold text-[var(--ink)]">
+            <span>{t.culture.glossaryTitle}</span>
+            <span className="disclosure-chevron text-xs text-[var(--ink-muted)]" aria-hidden="true">▼</span>
+          </summary>
+          <dl className="mt-2 divide-y divide-[var(--seal-border)] text-xs">
             {t.culture.glossaryItems.map((g) => (
               <div key={g.term} className="py-2">
                 <dt className="font-bold text-[var(--torii-text)]">
@@ -444,7 +445,7 @@ export function CultureSection({ lang, recommendedLuckyDate }: CultureSectionPro
               </div>
             ))}
           </dl>
-        </div>
+        </details>
       </div>
 
       {/* Fullscreen Point-and-Speak Native <dialog> for Counter Clerk */}

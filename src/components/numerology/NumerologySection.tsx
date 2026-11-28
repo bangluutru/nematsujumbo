@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { DICT, formatYen, type Lang } from '../../i18n';
 import type { LotteryType } from '../../data/prize2026';
 import { computeNumerologyProfile, type NumerologyProfile } from '../../engine/numerology';
@@ -39,6 +39,7 @@ export function NumerologySection({
   const [shaking, setShaking] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [darumaDone, setDarumaDone] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -70,6 +71,10 @@ export function NumerologySection({
       onUpdateProfile(next);
       setShaking(false);
       setDarumaDone(true);
+      // On mobile/tablet stacked layouts, scroll directly to the freshly drawn fortune card.
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }, 520);
   };
 
@@ -92,8 +97,8 @@ export function NumerologySection({
     profile.counterStrategy.packCode === 'bara' ? TicketBaraIcon : TicketRenbanIcon;
 
   return (
-    <section id="numerology" className="scroll-mt-36 py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <section id="numerology" tabIndex={-1} className="scroll-mt-20 py-8 sm:py-10">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
         <div>
           <h2 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             {t.numerology.sectionTitle}
@@ -105,7 +110,7 @@ export function NumerologySection({
         <button
           type="button"
           onClick={() => setDarumaDone((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--seal-border)] bg-[var(--washi-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--torii)]"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--seal-border)] bg-[var(--washi-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] transition hover:border-[var(--torii)]"
           title="Daruma Wish Toggle"
         >
           <DarumaIcon size={20} eyes={darumaDone ? 2 : 1} />
@@ -222,7 +227,7 @@ export function NumerologySection({
         </form>
 
         {/* Right: Dual-Layer Output Panel */}
-        <div className="space-y-5 lg:col-span-7">
+        <div ref={resultRef} className="scroll-mt-20 space-y-5 lg:col-span-7">
           {/* Top Card: Guardian Deity + Pythagorean Numbers */}
           <div className="washi-card overflow-hidden p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--seal-border)] pb-3">
@@ -357,11 +362,11 @@ export function NumerologySection({
             </div>
           </div>
 
-          {/* Guardian Seven Lucky God Card */}
-          <div className="washi-card p-5 sm:p-6">
-            <div className="grid items-center gap-5 sm:grid-cols-12">
-              <div className="sm:col-span-4">
-                <div className="overflow-hidden rounded-2xl border border-[var(--seal-border)] bg-[#FAF7F2] p-1.5">
+          {/* Guardian Seven Lucky God Card (compact side-by-side header on mobile) */}
+          <div className="washi-card p-4 sm:p-6">
+            <div className="grid items-start gap-4 sm:grid-cols-12 sm:items-center sm:gap-5">
+              <div className="flex items-center gap-3.5 sm:col-span-4 sm:block">
+                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-[var(--seal-border)] bg-[#FAF7F2] p-1 sm:h-auto sm:w-full sm:p-1.5">
                   <img
                     src={profile.deity.image}
                     alt={`${profile.deity.name[lang]} (${profile.deity.kanji}) Risograph portrait`}
@@ -371,21 +376,37 @@ export function NumerologySection({
                     className="aspect-square w-full rounded-xl object-cover"
                   />
                 </div>
+                <div className="sm:hidden">
+                  <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--kinpaku-text)]">
+                    {t.numerology.deityTitle}
+                  </div>
+                  <h3 className="mt-0.5 font-display text-lg font-bold leading-snug text-[var(--ink)]">
+                    {profile.deity.name[lang]}
+                  </h3>
+                  <div className="text-xs text-[var(--ink-muted)]">
+                    {profile.deity.kanji} · {profile.deity.kana}
+                  </div>
+                  <p className="mt-0.5 text-xs font-semibold text-[var(--torii-text)]">
+                    {profile.deity.title[lang]}
+                  </p>
+                </div>
               </div>
               <div className="sm:col-span-8">
-                <div className="text-xs font-bold uppercase tracking-wide text-[var(--kinpaku-text)]">
-                  {t.numerology.deityTitle}
+                <div className="hidden sm:block">
+                  <div className="text-xs font-bold uppercase tracking-wide text-[var(--kinpaku-text)]">
+                    {t.numerology.deityTitle}
+                  </div>
+                  <h3 className="mt-1 font-display text-xl font-bold text-[var(--ink)]">
+                    {profile.deity.name[lang]}{' '}
+                    <span className="text-base font-normal text-[var(--ink-muted)]">
+                      ({profile.deity.kanji} · {profile.deity.kana})
+                    </span>
+                  </h3>
+                  <p className="text-xs font-semibold text-[var(--torii-text)]">
+                    {profile.deity.title[lang]}
+                  </p>
                 </div>
-                <h3 className="mt-1 font-display text-xl font-bold text-[var(--ink)]">
-                  {profile.deity.name[lang]}{' '}
-                  <span className="text-base font-normal text-[var(--ink-muted)]">
-                    ({profile.deity.kanji} · {profile.deity.kana})
-                  </span>
-                </h3>
-                <p className="text-xs font-semibold text-[var(--torii-text)]">
-                  {profile.deity.title[lang]}
-                </p>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:mt-2.5">
                   {profile.deity.blessing[lang]}
                 </p>
 
@@ -415,12 +436,12 @@ export function NumerologySection({
                   </span>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2.5">
+                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap">
                   <button
                     type="button"
                     onClick={handleDownloadCard}
                     disabled={exporting}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[var(--torii)] disabled:opacity-70"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[var(--torii)] disabled:opacity-70"
                   >
                     <ShareCardIcon size={17} className="text-white" />
                     <span>{exporting ? t.numerology.downloadingBtn : t.numerology.shareBtn}</span>
@@ -428,7 +449,7 @@ export function NumerologySection({
                   <button
                     type="button"
                     onClick={onJumpToMap}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-card)] px-4 py-2.5 text-xs font-bold text-[var(--ink)] transition hover:border-[var(--torii)] hover:text-[var(--torii-text)]"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-card)] px-4 py-2.5 text-xs font-bold text-[var(--ink)] transition hover:border-[var(--torii)] hover:text-[var(--torii-text)]"
                   >
                     <LuckyDayStarIcon size={16} />
                     <span>{t.numerology.jumpToMapBtn}</span>

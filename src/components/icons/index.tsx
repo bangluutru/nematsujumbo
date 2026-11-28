@@ -376,3 +376,12 @@ export function TrashBinIcon({ size = 16, ...rest }: IconProps) {
     </svg>
   );
 }
+
+export function MenuLinesIcon({ size = 18, ...rest }: IconProps) {
+  return (
+    <svg {...baseProps(size)} {...rest}>
+      <path d="M4 7h16M4 12h12M4 17h16" stroke="currentColor" strokeWidth="1.9" />
+      <circle cx="19" cy="12" r="1.1" fill="#C82829" stroke="none" />
+    </svg>
+  );
+}

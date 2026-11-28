@@ -1,6 +1,19 @@
 @import "tailwindcss";
 @import "maplibre-gl/dist/maplibre-gl.css";
 
+/* Scrollability fade custom properties (Modern Web Guidance `scrollability-affordance-hints`) */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Washi & Shinkō Design System — Jumbo Enishi 2026 */
 :root {
   --washi-bg: #FAF7F2;
@@ -37,7 +50,16 @@
   --font-mono: "JetBrains Mono", "Be Vietnam Pro", ui-monospace, SFMono-Regular, monospace;
 
   --shadow-washi: 0 1px 2px rgb(26 29 33 / 0.05), 0 6px 18px rgb(26 29 33 / 0.04);
-  --shadow-elevated: 0 12px 32px rgb(26 29 33 / 0.12);
+  --shadow-elevated: 0 12px 32px rgb(26 29 33 / 0.14);
+
+  /* Modern Web Guidance `form-factor-adaptation`: input-aware minimum hit target */
+  --target-size: 28px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
 }
 
 html[lang="ja"] {
@@ -51,23 +73,57 @@ html[lang="ja"] {
     color: var(--ink);
     font-family: var(--font-latin);
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    /* WCAG 2.4.11: keep focused elements & hash targets clear of sticky header & mobile bottom bar */
+    scroll-padding-top: calc(4.75rem + env(safe-area-inset-top, 0px));
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
+      scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   body {
     margin: 0;
-    min-height: 100dvh;
+    min-block-size: 100dvh;
     background-color: var(--washi-bg);
     background-image:
       radial-gradient(circle at 12% 0%, rgb(198 139 0 / 0.05) 0%, transparent 40%),
       radial-gradient(circle at 88% 12%, rgb(200 40 41 / 0.045) 0%, transparent 38%);
     color: var(--ink);
+    overflow-wrap: break-word;
   }
 
+  /* Modern Web Guidance `form-factor-adaptation`: balance headings & prettify prose (scoped, never on *) */
   h1, h2, h3 {
     font-family: var(--font-display);
     letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  img, video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* Touch ergonomics & iOS Safari zoom prevention (>= 16px on text/date/number controls) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(1rem, 1em);
+    min-block-size: max(42px, var(--target-size));
   }
 
   :focus-visible {
@@ -81,11 +137,37 @@ html[lang="ja"] {
   letter-spacing: -0.015em;
 }
 
+/* Fluid Hero H1 scaling cleanly from 320px phones to wide monitors */
+.hero-fluid-title {
+  font-size: clamp(1.65rem, 1.15rem + 2vw, 2.6rem);
+  line-height: 1.22;
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  inset-block-start: -100%;
+  inset-inline-start: 0.75rem;
+  z-index: 60;
+  padding: 0.65rem 1rem;
+  border-radius: 0.65rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+
 /* Tabular numeric clarity for lottery digits and odds */
 .font-ticket {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .tabular-nums {
@@ -149,7 +231,339 @@ html[lang="ja"] {
   right: -8px;
 }
 
-/* Native <dialog> — Modern Web Guidance compliant */
+/* ============================================================================
+   COMPACT SINGLE-ROW RESPONSIVE SITE HEADER (Modern Web Guidance `navbar`)
+   - Under 12% viewport height on mobile (< 56px), single row, zero stacked bars.
+   - Desktop/tablet uses one semantic <nav> whose `.is-wide` state switches
+     automatically from Popover to inline when `scrollWidth <= clientWidth`.
+   ============================================================================ */
+.site-header {
+  container: site-header / inline-size;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 35;
+  border-block-end: 1px solid var(--seal-border);
+  background: rgb(250 247 242 / 0.96);
+  backdrop-filter: blur(12px);
+  padding-block-start: env(safe-area-inset-top, 0px);
+}
+
+.site-header.is-measuring * {
+  transition: none !important;
+}
+
+.header-inner {
+  margin-inline: auto;
+  max-inline-size: 80rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.55rem;
+  padding-inline: max(0.875rem, env(safe-area-inset-left, 0px)) max(0.875rem, env(safe-area-inset-right, 0px));
+}
+
+.header-inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.site-nav {
+  display: none;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .site-nav {
+    display: flex;
+  }
+}
+
+.site-header .menu-button {
+  anchor-name: --menu-button;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: max(36px, var(--target-size));
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--seal-border-strong);
+  background: var(--washi-card);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.site-header .menu-button:hover {
+  border-color: var(--torii);
+  color: var(--torii-text);
+}
+
+.site-header .site-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem;
+  position: fixed;
+  inset: auto;
+  /* Fallback before CSS anchor() for browsers lacking Anchor Positioning */
+  inset-block-start: calc(4.1rem + env(safe-area-inset-top, 0px));
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  inline-size: min(82dvw, 18rem);
+  max-inline-size: calc(100dvw - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 6rem);
+  margin-block-start: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--seal-border-strong);
+  border-radius: 1rem;
+  background: var(--washi-card);
+  box-shadow: var(--shadow-elevated);
+  scroll-target-group: auto;
+}
+
+.site-header .site-menu[popover]:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+@supports not selector(:popover-open) {
+  .site-header .site-menu[popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.site-header .site-menu a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  inline-size: 100%;
+  min-block-size: max(40px, var(--target-size));
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.site-header .site-menu a:hover {
+  background: var(--washi-muted);
+  color: var(--ink);
+}
+
+/* Scrollspy + current-section indicator (non-color underline survives forced colors) */
+.site-header .site-menu a:is(:target-current, [aria-current="location"]) {
+  color: var(--torii-text);
+  background: var(--torii-soft);
+  font-weight: 700;
+}
+
+.site-header .site-menu a:is(:target-current, [aria-current="location"])::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.65rem;
+  inset-block-end: 0.15rem;
+  border-block-end: 2.5px solid var(--torii);
+  border-radius: 2px;
+}
+
+/* Wide desktop layout: inline single-row nav */
+.site-header.is-wide .menu-button {
+  display: none;
+}
+
+.site-header.is-wide .site-menu {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.15rem;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header.is-wide .site-menu::backdrop {
+  display: none;
+}
+
+.site-header.is-wide .site-menu a {
+  inline-size: auto;
+  min-block-size: 36px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+/* Compact header adaptation via container query (keeps inline nav unclipped on laptops & phones) */
+@container site-header (inline-size < 1180px) {
+  .brand-subtitle {
+    display: none;
+  }
+}
+
+@container site-header (inline-size < 520px) {
+  .header-countdown {
+    display: none;
+  }
+}
+
+@container site-header (inline-size < 370px) {
+  .brand-year {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   MOBILE THUMB-ZONE BOTTOM NAVIGATION BAR (< 768px)
+   Compact (~58px + safe area), one-thumb access to all 5 webapp modules.
+   ============================================================================ */
+.mobile-bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 40;
+  border-block-start: 1px solid var(--seal-border-strong);
+  background: rgb(255 253 249 / 0.97);
+  backdrop-filter: blur(14px);
+  padding-block-end: max(0.2rem, env(safe-area-inset-bottom, 0px));
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  box-shadow: 0 -8px 24px -10px rgb(26 29 33 / 0.15);
+}
+
+@media (min-width: 768px) {
+  .mobile-bottom-nav {
+    display: none;
+  }
+}
+
+.mobile-bottom-nav-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0.2rem 0.25rem;
+  gap: 0.125rem;
+  scroll-target-group: auto;
+}
+
+.mobile-bottom-nav-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+  min-block-size: 52px;
+  padding: 0.3rem 0.15rem;
+  border-radius: 0.65rem;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: normal;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.mobile-bottom-nav-link:is(:target-current, [aria-current="location"]) {
+  color: var(--torii-text);
+  background: var(--torii-soft);
+}
+
+.mobile-bottom-nav-link:is(:target-current, [aria-current="location"])::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 22%;
+  border-block-start: 3px solid var(--torii);
+  border-radius: 0 0 3px 3px;
+}
+
+/* ============================================================================
+   SCROLLABILITY AFFORDANCE HINTS (Modern Web Guidance)
+   - Horizontal chip & tab strips get scroll-driven fading edges.
+   - Vertical scrollable lists get subtle top/bottom edge shadows.
+   ============================================================================ */
+.h-scroll-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.45rem;
+  padding-block: 0.2rem;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 2rem;
+  scrollbar-width: none;
+  --fade-size: 2rem;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+}
+
+.h-scroll-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.h-scroll-chips > * {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+@supports (animation-timeline: scroll()) {
+  .h-scroll-chips,
+  .mwg-tablist {
+    --fade-size: 2rem;
+    --fade-dir: right;
+    --fade-start-pos: 0;
+    --fade-end-pos: 100%;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+@media (min-width: 768px) {
+  .h-scroll-chips-md-wrap {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    mask: none;
+    animation: none;
+  }
+}
+
+/* Native <dialog> — Centered modal on desktop, thumb-friendly Bottom Sheet on mobile (< 640px) */
 dialog {
   padding: 0;
   border: 1px solid var(--seal-border-strong);
@@ -157,9 +571,24 @@ dialog {
   background: var(--washi-card);
   color: var(--ink);
   box-shadow: var(--shadow-elevated);
-  max-width: min(92vw, 38rem);
-  width: 100%;
+  max-inline-size: min(92dvw, 38rem);
+  max-block-size: min(88dvh, 48rem);
+  inline-size: 100%;
   margin: auto;
+}
+
+@media (max-width: 639px) {
+  dialog {
+    max-inline-size: 100dvw;
+    max-block-size: 90dvh;
+    margin-block-start: auto;
+    margin-block-end: 0;
+    margin-inline: 0;
+    border-radius: 22px 22px 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
 }
 
 dialog[open] {
@@ -184,6 +613,7 @@ dialog::backdrop {
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: inline proximity;
+  scroll-padding-inline: 2rem;
   border-bottom: 1px solid var(--seal-border);
   gap: 0.25rem;
 }
@@ -196,8 +626,9 @@ dialog::backdrop {
   position: relative;
   flex: none;
   scroll-snap-align: start;
-  padding: 0.7rem 1rem;
-  font-size: 0.9rem;
+  min-block-size: max(44px, var(--target-size));
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink-secondary);
   background: transparent;
@@ -309,7 +740,30 @@ dialog::backdrop {
   }
 }
 
-/* Omikuji shake animation */
+/* Native <details> disclosure styling for secondary content (`content-first-noise-reduction`) */
+details.washi-disclosure summary {
+  list-style: none;
+  cursor: pointer;
+  min-block-size: max(44px, var(--target-size));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+details.washi-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+details.washi-disclosure .disclosure-chevron {
+  transition: transform 160ms ease;
+}
+
+details.washi-disclosure[open] .disclosure-chevron {
+  transform: rotate(180deg);
+}
+
+/* Tactile press feel & Omikuji shake animation */
 @keyframes omikuji-shake {
   0%, 100% { transform: rotate(0deg) translateY(0); }
   15% { transform: rotate(-12deg) translateY(-5px); }
@@ -324,12 +778,26 @@ dialog::backdrop {
   animation: omikuji-shake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, .mobile-bottom-nav-link):active {
+    scale: 0.98;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-omikuji-shake {
     animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .site-header .site-menu a:is(:target-current, [aria-current="location"])::after,
+  .mobile-bottom-nav-link:is(:target-current, [aria-current="location"])::before,
+  .mwg-tab[aria-selected="true"]::after {
+    border-color: Highlight;
   }
 }
 

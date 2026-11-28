@@ -170,7 +170,7 @@ export function HistoryVaultSection({ lang, profile }: HistoryVaultSectionProps)
   };
 
   return (
-    <section id="history" className="scroll-mt-36 border-t border-[var(--seal-border)] py-10">
+    <section id="history" tabIndex={-1} className="scroll-mt-20 border-t border-[var(--seal-border)] py-8 sm:py-10">
       <div className="mb-5">
         <h2 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
           {t.history.sectionTitle}
@@ -232,14 +232,14 @@ export function HistoryVaultSection({ lang, profile }: HistoryVaultSectionProps)
               ))}
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="h-scroll-chips h-scroll-chips-md-wrap w-full md:w-auto">
               {drawsByType.map((d) => (
                 <button
                   key={`${d.type}-${d.year}`}
                   type="button"
                   onClick={() => setSelectedYear(d.year)}
                   aria-pressed={currentDraw?.year === d.year}
-                  className={`font-ticket rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                  className={`font-ticket min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
                     currentDraw?.year === d.year
                       ? 'border-[var(--kinpaku)] bg-[var(--kinpaku-soft)] text-[var(--kinpaku-text)]'
                       : 'border-[var(--seal-border)] bg-[var(--washi-bg)] text-[var(--ink-secondary)] hover:border-[var(--seal-border-strong)]'
@@ -641,9 +641,9 @@ export function HistoryVaultSection({ lang, profile }: HistoryVaultSectionProps)
                         type="button"
                         onClick={() => setVault((prev) => prev.filter((v) => v.id !== ticket.id))}
                         aria-label="Remove ticket"
-                        className="rounded-lg p-1.5 text-[var(--ink-muted)] hover:bg-white hover:text-[var(--torii-text)]"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-muted)] hover:bg-white hover:text-[var(--torii-text)]"
                       >
-                        <TrashBinIcon size={15} />
+                        <TrashBinIcon size={16} />
                       </button>
                     </div>
                   </li>

@@ -36,8 +36,8 @@ export function DisclaimerLayer({ lang }: DisclaimerLayerProps) {
 
   return (
     <>
-      {/* Pinned Disclaimer Footer */}
-      <footer className="mt-14 border-t border-[var(--seal-border-strong)] bg-[var(--washi-muted)]/90 pb-8 pt-6">
+      {/* Pinned Disclaimer Footer (extra bottom padding clears mobile thumb-zone nav) */}
+      <footer className="mt-12 border-t border-[var(--seal-border-strong)] bg-[var(--washi-muted)]/90 pb-24 pt-6 md:pb-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
@@ -60,7 +60,7 @@ export function DisclaimerLayer({ lang }: DisclaimerLayerProps) {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="shrink-0 rounded-lg border border-[var(--seal-border-strong)] bg-[var(--washi-card)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--torii)] hover:text-[var(--torii-text)]"
+              className="min-h-[44px] w-full shrink-0 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-card)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--torii)] hover:text-[var(--torii-text)] sm:min-h-[38px] sm:w-auto"
             >
               {t.disclaimer.readMoreBtn}
             </button>
