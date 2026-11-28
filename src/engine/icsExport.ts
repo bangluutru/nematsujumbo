@@ -11,6 +11,29 @@ function escapeIcsText(str: string): string {
   return str.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 }
 
+/** RFC 5545 §3.1: fold content lines longer than 75 octets (never splitting a UTF-8 character). */
+function foldIcsLine(line: string): string {
+  const enc = new TextEncoder();
+  if (enc.encode(line).length <= 75) return line;
+  const parts: string[] = [];
+  let current = '';
+  let bytes = 0;
+  let limit = 75;
+  for (const ch of line) {
+    const n = enc.encode(ch).length;
+    if (bytes + n > limit) {
+      parts.push(current);
+      current = '';
+      bytes = 0;
+      limit = 74; // continuation lines start with one space
+    }
+    current += ch;
+    bytes += n;
+  }
+  if (current) parts.push(current);
+  return parts.join('\r\n ');
+}
+
 function formatUtcStamp(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`;
@@ -97,6 +120,16 @@ export function buildNenmatsuIcs(lang: 'vi' | 'ja' | 'en', extraLuckyDate?: stri
     'PRODID:-//Jumbo Enishi 2026//jumbo.chottoday.com//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
+    // Asia/Tokyo has no DST; define it so clients that do not know the TZID (e.g. Outlook) stay correct.
+    'BEGIN:VTIMEZONE',
+    'TZID:Asia/Tokyo',
+    'BEGIN:STANDARD',
+    'DTSTART:19700101T000000',
+    'TZOFFSETFROM:+0900',
+    'TZOFFSETTO:+0900',
+    'TZNAME:JST',
+    'END:STANDARD',
+    'END:VTIMEZONE',
   ];
 
   for (const ev of events) {
@@ -117,5 +150,5 @@ export function buildNenmatsuIcs(lang: 'vi' | 'ja' | 'en', extraLuckyDate?: stri
   }
 
   lines.push('END:VCALENDAR');
-  return lines.join('\r\n');
+  return lines.map(foldIcsLine).join('\r\n');
 }

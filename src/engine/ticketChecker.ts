@@ -27,6 +27,35 @@ export interface TicketMatchResult {
   totalIfCumulativeYen: number;
 }
 
+export function ticketKey(t: Pick<UserTicket, 'lotteryType' | 'group' | 'number'>): string {
+  return `${t.lotteryType}:${t.group}:${t.number}`;
+}
+
+export function newTicketId(): string {
+  try {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  } catch {
+    // fall through
+  }
+  return `t-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/** Prepends `incoming` to `existing`, skipping physical tickets (type+group+number) already saved. */
+export function mergeTickets(
+  existing: UserTicket[],
+  incoming: UserTicket[]
+): { merged: UserTicket[]; added: number } {
+  const seen = new Set(existing.map(ticketKey));
+  const fresh: UserTicket[] = [];
+  for (const t of incoming) {
+    const k = ticketKey(t);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    fresh.push(t);
+  }
+  return { merged: [...fresh, ...existing], added: fresh.length };
+}
+
 export function isValidTicketInput(group: number, numberStr: string, type: LotteryType): boolean {
   const maxGroup = type === 'mini' ? 100 : 200;
   if (!Number.isInteger(group) || group < 1 || group > maxGroup) return false;
@@ -49,8 +78,9 @@ export function sanitizeVault(raw: unknown): UserTicket[] {
     if (typeof t.group !== 'number' || typeof t.number !== 'string') continue;
     if (!isValidTicketInput(t.group, t.number, type)) continue;
     const id = typeof t.id === 'string' && t.id ? t.id : `${type}-${t.group}-${t.number}-${out.length}`;
-    if (seen.has(id)) continue;
+    if (seen.has(id) || seen.has(ticketKey({ lotteryType: type, group: t.group, number: t.number }))) continue;
     seen.add(id);
+    seen.add(ticketKey({ lotteryType: type, group: t.group, number: t.number }));
     out.push({
       id,
       lotteryType: type,
@@ -81,7 +111,7 @@ export function expandRenbanPack(
   for (let i = 0; i < 10; i++) {
     const num = String(blockStart + i);
     tickets.push({
-      id: `${lotteryType}-${group}-${num}-${Date.now()}-${i}`,
+      id: newTicketId(),
       lotteryType,
       group,
       number: num,
