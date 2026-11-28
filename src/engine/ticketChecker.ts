@@ -19,7 +19,12 @@ export interface TicketMatchResult {
     rankKey: 'first' | 'zenkogo' | 'kumichigai' | 'second' | 'third' | 'fourth' | 'fifth' | 'sixth' | 'seventh';
     amountYen: number;
   }>;
+  /** Every tier the ticket matches, highest first (informational). */
+  allMatchedRanks: TicketMatchResult['matchedRanks'];
+  /** Highest single tier — conservative figure shown as the win amount. */
   totalWonYen: number;
+  /** Sum of all matched tiers; only valid if cumulative payout is confirmed. */
+  totalIfCumulativeYen: number;
 }
 
 export function isValidTicketInput(group: number, numberStr: string, type: LotteryType): boolean {
@@ -99,7 +104,9 @@ export function checkTicketAgainstDraw(ticket: UserTicket, draw: HistoricalDraw)
       drawNumber: draw.drawNumber,
       status: 'pending',
       matchedRanks: [],
+      allMatchedRanks: [],
       totalWonYen: 0,
+      totalIfCumulativeYen: 0,
     };
   }
 
@@ -187,11 +194,13 @@ export function checkTicketAgainstDraw(ticket: UserTicket, draw: HistoricalDraw)
     matchedRanks.push({ rankKey: 'seventh', amountYen: draw.seventhYen });
   }
 
-  // On Japanese Takarakuji, overlapping lower-tier matches are NOT stacked if a higher tier won
-  // EXCEPT standard rule: take the highest single winning prize per ticket.
+  // NOTE: the official pages we could read do not state whether one ticket winning several tiers
+  // is paid cumulatively. `totalWonYen` is therefore the conservative figure (highest single tier);
+  // `allMatchedRanks` / `totalIfCumulativeYen` expose the full picture so the UI can flag the gap.
   const sorted = [...matchedRanks].sort((a, b) => b.amountYen - a.amountYen);
   const topWin = sorted.length > 0 ? [sorted[0]] : [];
   const totalWonYen = topWin.reduce((acc, r) => acc + r.amountYen, 0);
+  const totalIfCumulativeYen = sorted.reduce((acc, r) => acc + r.amountYen, 0);
 
   return {
     ticket,
@@ -199,6 +208,8 @@ export function checkTicketAgainstDraw(ticket: UserTicket, draw: HistoricalDraw)
     drawNumber: draw.drawNumber,
     status: topWin.length > 0 ? 'won' : 'miss',
     matchedRanks: topWin,
+    allMatchedRanks: sorted,
     totalWonYen,
+    totalIfCumulativeYen,
   };
 }
