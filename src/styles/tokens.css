@@ -1,0 +1,345 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* Washi & Shinkō Design System — Jumbo Enishi 2026 */
+:root {
+  --washi-bg: #FAF7F2;
+  --washi-card: #FFFDF9;
+  --washi-muted: #F2EBE0;
+  --washi-deep: #EAE0D0;
+  --ink: #1A1D21;
+  --ink-secondary: #4A515B;
+  --ink-muted: #656D78;
+  --seal-border: #DDD4C6;
+  --seal-border-strong: #C5B9A6;
+
+  --torii: #C82829;
+  --torii-hover: #A81E1F;
+  --torii-text: #9E1B1C;
+  --torii-soft: #FCEBEC;
+
+  --kinpaku: #C68B00;
+  --kinpaku-text: #7A5200;
+  --kinpaku-soft: #FDF5E1;
+
+  --aizome: #1E4068;
+  --aizome-soft: #EAF1F8;
+
+  --matsuba: #1D6B4F;
+  --matsuba-soft: #E8F5EF;
+
+  --warning-bg: #FFF3E0;
+  --warning-text: #8A4300;
+  --warning-border: #E8B87D;
+
+  --font-latin: "Be Vietnam Pro", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+  --font-display: "Noto Serif", "Shippori Mincho", "Be Vietnam Pro", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Be Vietnam Pro", ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-washi: 0 1px 2px rgb(26 29 33 / 0.05), 0 6px 18px rgb(26 29 33 / 0.04);
+  --shadow-elevated: 0 12px 32px rgb(26 29 33 / 0.12);
+}
+
+html[lang="ja"] {
+  --font-latin: "Noto Sans JP", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-display: "Shippori Mincho", "Noto Serif", "Noto Sans JP", serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--washi-bg);
+    color: var(--ink);
+    font-family: var(--font-latin);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--washi-bg);
+    background-image:
+      radial-gradient(circle at 12% 0%, rgb(198 139 0 / 0.05) 0%, transparent 40%),
+      radial-gradient(circle at 88% 12%, rgb(200 40 41 / 0.045) 0%, transparent 38%);
+    color: var(--ink);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--torii);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* Tabular numeric clarity for lottery digits and odds */
+.font-ticket {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle traditional Seigaiha wave background motif */
+.bg-seigaiha {
+  background-color: var(--washi-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%23C68B00' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M0 24a12 12 0 0 1 24 0M4 24a8 8 0 0 1 16 0M8 24a4 4 0 0 1 8 0'/%3E%3Cpath d='M24 24a12 12 0 0 1 24 0M28 24a8 8 0 0 1 16 0M32 24a4 4 0 0 1 8 0'/%3E%3Cpath d='M12 12a12 12 0 0 1 24 0M16 12a8 8 0 0 1 16 0M20 12a4 4 0 0 1 8 0'/%3E%3Cpath d='M-12 12a12 12 0 0 1 24 0M36 12a12 12 0 0 1 24 0'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Hanko seal badge */
+.hanko-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--torii);
+  color: var(--torii-text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  border-radius: 6px;
+  transform: rotate(-3deg);
+  background: rgb(252 235 236 / 0.7);
+}
+
+/* Washi card with seal hairline */
+.washi-card {
+  background: var(--washi-card);
+  border: 1px solid var(--seal-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-washi);
+}
+
+/* Ticket perforated notch aesthetic */
+.ticket-stub {
+  position: relative;
+  background: linear-gradient(135deg, #FFFDF9 0%, #FDF6E7 100%);
+  border: 1.5px solid #D7B46A;
+  border-radius: 14px;
+}
+
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--washi-bg);
+  border: 1.5px solid #D7B46A;
+  transform: translateY(-50%);
+}
+
+.ticket-stub::before {
+  left: -8px;
+}
+
+.ticket-stub::after {
+  right: -8px;
+}
+
+/* Native <dialog> — Modern Web Guidance compliant */
+dialog {
+  padding: 0;
+  border: 1px solid var(--seal-border-strong);
+  border-radius: 20px;
+  background: var(--washi-card);
+  color: var(--ink);
+  box-shadow: var(--shadow-elevated);
+  max-width: min(92vw, 38rem);
+  width: 100%;
+  margin: auto;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(26 29 33 / 0.56);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible Tabs — Modern Web Guidance (non-color underline via ::after) */
+.mwg-tablist {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  border-bottom: 1px solid var(--seal-border);
+  gap: 0.25rem;
+}
+
+.mwg-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.mwg-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.mwg-tab:hover {
+  color: var(--ink);
+}
+
+.mwg-tab[aria-selected="true"] {
+  color: var(--torii-text);
+}
+
+.mwg-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--torii);
+}
+
+/* Responsive Data Table — Modern Web Guidance (@container stacked cards) */
+.mwg-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--seal-border);
+  border-radius: 14px;
+  background: var(--washi-card);
+}
+
+.mwg-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+
+.mwg-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--washi-muted);
+}
+
+.mwg-table th,
+.mwg-table td {
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--seal-border);
+}
+
+.mwg-table tbody tr:last-child th,
+.mwg-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.mwg-table tbody th {
+  font-weight: 600;
+  background: var(--washi-card);
+}
+
+@container (width < 560px) {
+  .mwg-table-stacked,
+  .mwg-table-stacked thead,
+  .mwg-table-stacked tbody,
+  .mwg-table-stacked tr,
+  .mwg-table-stacked th,
+  .mwg-table-stacked td {
+    display: block;
+  }
+
+  .mwg-table-stacked thead {
+    display: none;
+  }
+
+  .mwg-table-stacked tr {
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--seal-border);
+  }
+
+  .mwg-table-stacked tbody th {
+    padding: 0 0 0.4rem;
+    border-bottom: 1px dashed var(--seal-border);
+    margin-bottom: 0.4rem;
+    color: var(--torii-text);
+    font-size: 0.95rem;
+  }
+
+  .mwg-table-stacked td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
+    border-bottom: none;
+    text-align: right;
+  }
+
+  .mwg-table-stacked td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
+
+/* Omikuji shake animation */
+@keyframes omikuji-shake {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  15% { transform: rotate(-12deg) translateY(-5px); }
+  30% { transform: rotate(12deg) translateY(3px); }
+  45% { transform: rotate(-10deg) translateY(-4px); }
+  60% { transform: rotate(10deg) translateY(2px); }
+  75% { transform: rotate(-6deg) translateY(-2px); }
+  90% { transform: rotate(5deg) translateY(1px); }
+}
+
+.animate-omikuji-shake {
+  animation: omikuji-shake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-omikuji-shake {
+    animation: none;
+  }
+}
+
+/* MapLibre marker & popup theming */
+.maplibregl-popup-content {
+  background: var(--washi-card) !important;
+  border: 1px solid var(--seal-border-strong) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  box-shadow: var(--shadow-elevated) !important;
+  font-family: var(--font-latin) !important;
+  color: var(--ink) !important;
+}
