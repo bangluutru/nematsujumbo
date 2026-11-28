@@ -380,7 +380,7 @@ export function CultureSection({ lang, recommendedLuckyDate }: CultureSectionPro
                   href={story.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-0.5 font-semibold text-[var(--aizome)] underline"
+                  className="touch-link inline-flex items-center gap-0.5 font-semibold text-[var(--aizome)] underline"
                 >
                   <span>{story.sourceName}</span>
                   <ArrowOutIcon size={11} />

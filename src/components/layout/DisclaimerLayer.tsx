@@ -50,7 +50,7 @@ export function DisclaimerLayer({ lang }: DisclaimerLayerProps) {
                     href="https://www.takarakuji-official.jp/"
                     target="_blank"
                     rel="noreferrer"
-                    className="underline hover:text-[var(--torii-text)]"
+                    className="touch-link underline hover:text-[var(--torii-text)]"
                   >
                     {t.common.officialSite}
                   </a>
