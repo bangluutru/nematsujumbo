@@ -515,7 +515,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                       href={buildGoogleMapsDirectionsUrl(selectedScored.booth, origin)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[var(--torii)] px-4 py-2 text-xs font-bold text-white no-underline transition hover:bg-[var(--torii-hover)]"
+                      className="touch-link inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[var(--torii)] px-4 py-2 text-xs font-bold text-white no-underline transition hover:bg-[var(--torii-hover)]"
                     >
                       <EhoCompassIcon size={15} className="text-white" />
                       <span>{t.map.googleMapsBtn}</span>
@@ -525,7 +525,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                       href={buildAppleMapsDirectionsUrl(selectedScored.booth)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-card)] px-4 py-2 text-xs font-bold text-[var(--ink)] no-underline transition hover:border-[var(--torii)]"
+                      className="touch-link inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--seal-border-strong)] bg-[var(--washi-card)] px-4 py-2 text-xs font-bold text-[var(--ink)] no-underline transition hover:border-[var(--torii)]"
                     >
                       <span>{t.map.appleMapsBtn}</span>
                       <ArrowOutIcon size={13} />
@@ -544,7 +544,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                 href={buildGoogleMapsNearbyLotteryUrl(origin)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--aizome)]/30 bg-white px-3 py-1.5 font-bold text-[var(--aizome)] no-underline hover:bg-[var(--aizome-soft)]"
+                className="touch-link inline-flex items-center gap-1.5 rounded-lg border border-[var(--aizome)]/30 bg-white px-3 py-1.5 font-bold text-[var(--aizome)] no-underline hover:bg-[var(--aizome-soft)]"
               >
                 <BoothPinIcon size={15} />
                 <span>{t.map.nearbyFallbackBtn}</span>
@@ -554,7 +554,7 @@ export function KarmicMapSection({ lang, profile }: KarmicMapSectionProps) {
                 href={TAKARAKUJI_OFFICIAL_MAP_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--seal-border-strong)] bg-white px-3 py-1.5 font-bold text-[var(--ink)] no-underline hover:border-[var(--torii)]"
+                className="touch-link inline-flex items-center gap-1.5 rounded-lg border border-[var(--seal-border-strong)] bg-white px-3 py-1.5 font-bold text-[var(--ink)] no-underline hover:border-[var(--torii)]"
               >
                 <span>{t.map.officialMapBtn}</span>
                 <ArrowOutIcon size={13} />

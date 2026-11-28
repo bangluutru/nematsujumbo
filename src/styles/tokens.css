@@ -760,3 +760,33 @@ details.washi-disclosure[open] .disclosure-chevron {
   font-family: var(--font-latin) !important;
   color: var(--ink) !important;
 }
+
+/* Mobile / touch ergonomics: >=44px tap targets and a 12px text floor (WCAG 2.5.5 / common mobile guidance).
+   Unlayered rules win over Tailwind's layered utilities, so the small arbitrary sizes are overridden here. */
+@media (max-width: 767px), (pointer: coarse) {
+  :where(header, main, footer, dialog) button:not(.maplibregl-map button),
+  :where(header, main, footer, dialog) select {
+    min-block-size: 44px;
+  }
+
+  :where(header, main, footer, dialog) button:not(.maplibregl-map button) {
+    min-inline-size: 44px;
+  }
+
+  :where(main, dialog) input:not([type="checkbox"]):not([type="radio"]) {
+    min-block-size: 44px;
+  }
+
+  .touch-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
+  [class*="text-[9px]"],
+  [class*="text-[10px]"],
+  [class*="text-[11px]"] {
+    font-size: 0.75rem; /* 12px */
+    line-height: 1.35;
+  }
+}
